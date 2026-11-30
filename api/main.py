@@ -1371,35 +1371,36 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, url_libro: st
         return False
     
     html_content = f"""
-    <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; background-color: #fcfbf7; padding: 40px; color: #1a1a1a;">
-        <h1 style="color: #0d1321; text-align: center;">Il Tuo Cielo 2027</h1>
-        <h2 style="color: #b89752; text-align: center;">La tua mappa astrologica personale</h2>
+    <div style="font-family: Georgia, serif; max-width: 100%; width: 100%; background-color: #fcfbf7; padding: 20px; box-sizing: border-box; color: #1a1a1a;">
+        <h1 style="color: #0d1321; text-align: center; font-size: 22px; margin-bottom: 5px;">Il Tuo Cielo 2027</h1>
+        <h2 style="color: #b89752; text-align: center; font-size: 16px; margin-top: 0;">La tua mappa astrologica personale</h2>
         
-        <p style="font-size: 16px; line-height: 1.8;">Ciao <strong>{nome_cliente}</strong>,</p>
+        <p style="font-size: 14px; line-height: 1.6;">Ciao <strong>{nome_cliente}</strong>,</p>
         
-        <p style="font-size: 16px; line-height: 1.8;">
+        <p style="font-size: 14px; line-height: 1.6;">
             Il tuo libro astrologico personale è pronto. Abbiamo analizzato il tuo tema natale e i transiti del 2027 per creare un volume unico, dedicato solo a te.
         </p>
         
-        <div style="text-align: center; margin: 40px 0;">
-            <a href="{url_libro}" style="background-color: #0d1321; color: #ffd700; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-family: 'Cinzel', serif; font-size: 18px; border: 2px solid #b89752;">
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{url_libro}" style="background-color: #0d1321; color: #ffd700; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-family: 'Cinzel', serif; font-size: 16px; border: 2px solid #b89752; display: inline-block;">
                 📖 Scarica il tuo libro
             </a>
         </div>
         
-        <p style="font-size: 14px; color: #555; text-align: center; margin-top: 40px;">
+        <p style="font-size: 12px; color: #555; text-align: center; margin-top: 30px;">
             Se il pulsante non funziona, copia e incolla questo link nel browser:<br>
-            <a href="{url_libro}" style="color: #b89752;">{url_libro}</a>
+            <a href="{url_libro}" style="color: #b89752; word-break: break-all;">{url_libro}</a>
         </p>
         
-        <p style="font-size: 12px; color: #999; text-align: center; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 20px;">
-            Luna Astrologica — La tua guida tra le stelle
-        </p>
+        <div style="font-size: 11px; color: #999; text-align: center; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 20px;">
+            <p style="margin-bottom: 5px;">TUFELIA — La tua guida tra le stelle</p>
+            <p style="font-style: italic;">Questa è un'email automatica, ti preghiamo di non rispondere.</p>
+        </div>
     </div>
     """
     
     payload = {
-        "from": "Luna Astrologica <ciao@mediaplanio.com>",
+        "from": "tuFelia <noreply@tufelia.com>",
         "to": [email_cliente],
         "subject": f"Il tuo libro 'Il Tuo Cielo 2027' è pronto, {nome_cliente}!",
         "html": html_content
