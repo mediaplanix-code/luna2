@@ -158,11 +158,18 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_aspetti += f"<tr><td>{p1}</td><td>{tipo}</td><td>{p2}</td><td>{significato_asp}</td></tr>"
     tab_aspetti += "</table>"
 
+    # TRANSITI (Riscritti in modo misterioso)
     transiti_list = report.get("transiti_lenti_12_mesi", [])
     tab_transiti = "<table class='dati'><tr><th>Transito</th><th>Aspetto</th><th>Al tuo</th><th>Significato</th></tr>"
     if transiti_list:
         for t in transiti_list[:10]:
-            tab_transiti += f"<tr><td>{t.get('pianeta_transito')}</td><td>{t.get('aspetto')}</td><td>{t.get('punto_natale')}</td><td>{pulisci_testo(t.get('significato'))}</td></tr>"
+            sign_orig = t.get('significato', '')
+            if sign_orig:
+                prompt_breve = f"Riscrivi questo significato astrologico in una frase brevissima (max 15 parole), lasciando un velo di mistero e non spiegando tutto: '{sign_orig}'"
+                sign_breve = await _chiama_ai_con_retry(prompt_breve, max_tokens=30, min_len=10)
+            else:
+                sign_breve = "Energia in trasformazione."
+            tab_transiti += f"<tr><td>{t.get('pianeta_transito')}</td><td>{t.get('aspetto')}</td><td>{t.get('punto_natale')}</td><td>{sign_breve}</td></tr>"
     else:
         tab_transiti += "<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il 2027.</td></tr>"
     tab_transiti += "</table>"
@@ -175,7 +182,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     mc_segno = get_segno_da_longitudine(tema.get("mc", 0))
     mc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sul Medio Cielo in {mc_segno} di {nome}.", max_tokens=300) or "Il tuo Medio Cielo indica la strada."
 
-    # SEGNI COMPATIBILI (Lista elegante con testo più corposo)
+    # SEGNI COMPATIBILI
     COMPATIBILI = {
         "Ariete": ["Leone", "Sagittario", "Gemelli", "Acquario"], "Toro": ["Vergine", "Capricorno", "Cancro", "Pesci"],
         "Gemelli": ["Bilancia", "Acquario", "Ariete", "Leone"], "Cancro": ["Scorpione", "Pesci", "Toro", "Vergine"],
@@ -188,7 +195,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     compatibili = COMPATIBILI.get(segno_sole, [])
     compatibili_html = "<ul style='list-style: none; padding: 0;'>"
     for c in compatibili:
-        prompt_comp = f"Scrivi una frase di massimo 25 parole che descriva la compatibilità tra il segno {segno_sole} e il segno {c}. Parla di come si completano in amore o in amicizia."
+        prompt_comp = f"Scrivi una frase di massimo 25 parole che descriva la compatibilità tra il segno {segno_sole} e il segno {c}. Parla di come si completano in amore o in amicizia, lasciando un tocco di mistero."
         testo_comp = await _chiama_ai_con_retry(prompt_comp, max_tokens=60, min_len=15) or "Affinità naturale e scambio reciproco."
         
         compatibili_html += f"""
@@ -201,11 +208,21 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         """
     compatibili_html += "</ul>"
 
-    # RESOCONTO ANNUALE (Blindato)
+    # BOX CALL TO ACTION (Invito alla consulenza)
+    cta_html = """
+    <div style="margin-top: 40px; padding: 25px; background: #f8f6f0; border: 1px solid #e0d5c1; border-radius: 8px; text-align: center; font-family: 'Playfair Display', serif; page-break-inside: avoid;">
+        <div style="font-size: 24pt; color: #b89752; margin-bottom: 10px;">✦</div>
+        <p style="font-size: 14pt; color: #0d1321; font-style: italic; margin-bottom: 10px;">Le stelle ti indicano la strada, ma il viaggio è tuo.</p>
+        <p style="font-size: 11pt; color: #555; line-height: 1.6;">Se vuoi scoprire come navigare concretamente queste energie, o se hai una domanda specifica da porre al tuo cielo, <strong>TUFELIA</strong> è pronta ad ascoltarti.</p>
+        <p style="font-size: 12pt; color: #b89752; font-weight: bold; margin-top: 15px;">Prenota il tuo consulto vocale nella tua Sala personale.</p>
+    </div>
+    """
+
+    # RESOCONTO ANNUALE
     stelle_anno = get_stelle_finte(nome, "2027")
     stelle_anno_html = f"<div style='text-align: center; margin-bottom: 20px; font-size: 20pt; color: #b89752;'>{render_stelle(stelle_anno)}</div>"
     
-    prompt_resoconto = f"Scrivi un resoconto annuale per il 2027 per {nome} (Sole in {segno_sole}). Massimo 300 parole. Tono: ispirazionale."
+    prompt_resoconto = f"Scrivi un resoconto annuale per il 2027 per {nome} (Sole in {segno_sole}). Massimo 300 parole. Tono: ispirazionale. Lascia un senso di apertura, non chiudere tutti i cerchi."
     resoconto = await _chiama_ai_con_retry(prompt_resoconto, max_tokens=600, min_len=100)
     
     if not resoconto:
@@ -222,8 +239,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_mese = get_stelle_finte(nome, mese)
         stelline_html = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_mese)}</span>"
         
-        prompt_mese = f"Scrivi un testo di almeno 200 parole per il mese di {mese} 2027 per {nome} (Sole in {segno_sole}). Parla dell'energia del mese."
-        testo_mese = await _chiama_ai_con_retry(prompt_mese, max_tokens=500, min_len=100) or f"Il mese di {mese} porta nuove energie e ti invita a riflettere sui tuoi obiettivi."
+        # Testo del mese: ridotto a 150 parole e con "velo di mistero"
+        prompt_mese = f"Scrivi un testo di circa 150 parole per il mese di {mese} 2027 per {nome} (Sole in {segno_sole}). Descrivi l'energia del mese in modo intrigante ed evocativo. NON spiegare nel dettaglio cosa deve fare il cliente, ma lascia che percepisca l'atmosfera. Concludi con una frase che lasci aperta la curiosità."
+        testo_mese = await _chiama_ai_con_retry(prompt_mese, max_tokens=400, min_len=80) or f"Il mese di {mese} porta nuove energie e ti invita a riflettere sui tuoi obiettivi."
         
         if testo_mese:
             testo_mese = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{testo_mese[0]}</span>{testo_mese[1:]}"
@@ -240,7 +258,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         
         capitoli_mesi += f"<div class='capitolo'><h2>{mese} 2027</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
 
-    # AMBITI (Blindati)
+    # AMBITI (Blindati e meno descrittivi)
     settori_html = ""
     ambiti = [("Amore e Relazioni", f"Venere in {tema.get('planets', {}).get('Venere', {}).get('segno', '')}"), ("Lavoro e Carriera", f"Marte in {tema.get('planets', {}).get('Marte', {}).get('segno', '')}"), ("Salute e Benessere", f"Luna in {segno_luna}"), ("Crescita Personale", f"Nodo Nord in {tema.get('planets', {}).get('NodoNord', {}).get('segno', '')}")]
     
@@ -248,13 +266,14 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_ambito = get_stelle_finte(nome, titolo)
         stelline_ambito = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_ambito)}</span>"
         
-        prompt_ambito = f"Scrivi un capitolo di almeno 250 parole sull'ambito '{titolo}' per {nome} nel 2027. Contesto: {contesto}. Tono: empatico. Sii dettagliato."
-        testo_ambito = await _chiama_ai_con_retry(prompt_ambito, max_tokens=600, min_len=150)
+        # Testo ridotto a 200 parole e con istruzione a non essere risolutivo
+        prompt_ambito = f"Scrivi un capitolo di circa 200 parole sull'ambito '{titolo}' per {nome} nel 2027. Contesto: {contesto}. Tono: empatico. Non essere troppo risolutivo. Lascia un alone di mistero, in modo che il cliente senta il desiderio di approfondire con una consulenza."
+        testo_ambito = await _chiama_ai_con_retry(prompt_ambito, max_tokens=500, min_len=100)
         
         if not testo_ambito:
             testo_ambito = f"Quest'anno l'energia del tuo tema natale ti guida a esplorare nuove dimensioni di {titolo.lower()}. Le stelle suggeriscono di ascoltare il tuo intuito e di muoverti con coraggio verso ciò che desideri."
         
-        settori_html += f"<div class='capitolo'><h2>{titolo}</h2><div style='text-align: center; margin-bottom: 15px; font-size: 14pt;'>Le stelle indicano: {stelline_ambito}</div><p>{testo_ambito}</p></div>"
+        settori_html += f"<div class='capitolo'><h2>{titolo}</h2><div style='text-align: center; margin-bottom: 15px; font-size: 14pt;'>Le stelle indicano: {stelline_ambito}</div><p>{testo_ambito}</p>{cta_html}</div>"
 
     # --- COMPONIAMO L'HTML ---
     template_path = os.path.join(os.path.dirname(__file__), "template_libro.html")
@@ -262,16 +281,17 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         html_content = f.read()
     html_content = html_content.replace("{{NOME_CLIENTE}}", nome)
     
+    # Modificato tuFelia -> TUFELIA
     dedica_html = f"""
     <div class="capitolo">
         <div class="dedica">
             <div class="simbolo-segno">{simbolo_segno}</div>
             <p class="testo-dedica">Questo libro porta un nome che è anche un augurio.</p>
-            <p class="testo-dedica">Tufelia nasce da un "tu" e da una "Felia": il "tu" è la scusa per guardare il cielo da vicino, senza il filtro delle previsioni uguali per tutti; "Felia" viene dal latino felix, che significa felice, fortunato, fecondo — e conserva dentro di sé l'antica radice di chi porta aiuto.</p>
+            <p class="testo-dedica">TUFELIA nasce da un "tu" e da una "Felia": il "tu" è la scusa per guardare il cielo da vicino, senza il filtro delle previsioni uguali per tutti; "Felia" viene dal latino felix, che significa felice, fortunato, fecondo — e conserva dentro di sé l'antica radice di chi porta aiuto.</p>
             <p class="testo-dedica">Tu, Felia: tu che questo cielo lo abiti, tu a cui le stelle parlano al singolare.</p>
             <p class="testo-dedica">Le pagine che seguono non vogliono dirti cosa accadrà, ma aiutarti a leggere ciò che già sei. Il tuo cielo personalizzato comincia qui, con il tuo nome sulla prima riga e il tuo tempo scritto nelle pagine.</p>
             <p class="testo-dedica">Che questo sia un anno felice. Che le stelle ti siano, come si dice, favorevoli — e che tu sappia riconoscerle anche quando si nascondono.</p>
-            <p class="testo-dedica firma-dedica" style="margin-top: 40px;">Con affetto,<br>tuFelia</p>
+            <p class="testo-dedica firma-dedica" style="margin-top: 40px;">Con affetto,<br>TUFELIA</p>
         </div>
     </div>
     """
@@ -280,10 +300,10 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     <div class="capitolo">
         <div class="dedica" style="margin-top: 80px;">
             <div class="simbolo-segno">✦</div>
-            <p class="testo-dedica" style="font-size: 16pt; font-style: italic;">Tufelia — perché il tuo cielo non è quello di tutti.</p>
+            <p class="testo-dedica" style="font-size: 16pt; font-style: italic;">TUFELIA — perché il tuo cielo non è quello di tutti.</p>
             <p class="testo-dedica" style="font-size: 14pt; margin-top: 30px;">A {nome}, con l'augurio di ogni felicità.</p>
             <div style="margin-top: 60px; font-size: 12pt; color: #b89752;">✦</div>
-            <p style="margin-top: 40px; font-size: 10pt; color: #888;">© tufelia.com — Marchio Registrato</p>
+            <p style="margin-top: 40px; font-size: 10pt; color: #888;">© TUFELIA.com — Marchio Registrato</p>
         </div>
     </div>
     """
@@ -302,6 +322,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     <div class="capitolo">
         <h2>I Transiti del 2027</h2>
         {tab_transiti}
+        {cta_html}
     </div>
     
     <div class="capitolo">
@@ -316,12 +337,14 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         <h2>I Tuoi Segni Compatibili</h2>
         <p style="text-align: center; font-style: italic; color: #555; margin-bottom: 20px;">Le tue energie si armonizzano meglio con:</p>
         {compatibili_html}
+        {cta_html}
     </div>
     
     <div class="capitolo">
         <h2>Resoconto Annuale 2027</h2>
         {stelle_anno_html}
         <p>{resoconto}</p>
+        {cta_html}
     </div>
     
     {capitoli_mesi}
@@ -330,7 +353,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     """
     
     html_content = html_content.replace('<div id="contenuto"></div>', f'<div id="contenuto">{corpo_libro}</div>')
-    html_content = html_content.replace('</body>', '<div style="text-align:center; font-size:9pt; color:#aaa; position:fixed; bottom:0; width:100%;">© tufelia.com — Marchio Registrato</div></body>')
+    html_content = html_content.replace('</body>', '<div style="text-align:center; font-size:9pt; color:#aaa; position:fixed; bottom:0; width:100%;">© TUFELIA.com — Marchio Registrato</div></body>')
     
     nome_file = f"libro_{profile['id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}.pdf"
     percorso_temp = os.path.join("/tmp", nome_file)
