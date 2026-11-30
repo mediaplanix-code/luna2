@@ -448,10 +448,17 @@ async def onboarding(req: OnboardingRequest):
                 api_key = os.getenv("RESEND_API_KEY")
                 if api_key:
                     html_body = f"""
-                    <div style="font-family: Georgia, serif; background-color: #0d1321; color: #e8d5a3; padding: 40px; text-align: center;">
-                        <h1 style="color: #ffd700;">Benvenuto in tuFelia, {req.nome}!</h1>
-                        <p style="font-size: 16px;">Il tuo tema natale è pronto. Clicca il pulsante per entrare nella tua Sala personale.</p>
-                        <a href="https://luna2-2hw.pages.dev/sala?token={access_token}" style="display: inline-block; background-color: #ffd700; color: #0d1321; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px;">Entra nella tua Sala</a>
+                    <div style="font-family: Georgia, serif; max-width: 100%; width: 100%; background-color: #0d1321; color: #e8d5a3; padding: 20px; box-sizing: border-box; text-align: center;">
+                        <h1 style="color: #ffd700; font-size: 24px; margin-bottom: 15px;">Benvenuto in TUFELIA, {req.nome}!</h1>
+                        <p style="font-size: 14px; line-height: 1.6; margin-bottom: 20px;">Il tuo tema natale è pronto. Clicca il pulsante per entrare nella tua Sala personale.</p>
+                        
+                        <a href="https://luna2-2hw.pages.dev/sala?token={access_token}" style="display: inline-block; background-color: #ffd700; color: #0d1321; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px; margin-top: 10px;">Entra nella tua Sala</a>
+                        
+                        <div style="font-size: 11px; color: #888; margin-top: 40px; border-top: 1px solid #333; padding-top: 20px;">
+                            <p style="margin-bottom: 5px;">TUFELIA — La tua guida tra le stelle</p>
+                            <p style="margin-bottom: 5px;">www.tufelia.com</p>
+                            <p style="font-style: italic;">Questa è un'email automatica, ti preghiamo di non rispondere.</p>
+                        </div>
                     </div>
                     """
                     async with httpx.AsyncClient() as client:
@@ -459,9 +466,9 @@ async def onboarding(req: OnboardingRequest):
                             "https://api.resend.com/emails",
                             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                             json={
-                                "from": "tuFelia <ciao@tufelia.com>",
+                                "from": "TUFELIA <noreply@tufelia.com>",
                                 "to": [email_lower],
-                                "subject": "Benvenuto in tuFelia!",
+                                "subject": "Benvenuto in TUFELIA!",
                                 "html": html_body
                             }
                         )
