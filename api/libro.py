@@ -14,6 +14,12 @@ def pulisci_testo(testo: str) -> str:
     testo = re.sub(r'[^\w\s\.\,\;\:\!\?\'\"\(\)\-àèéìòùÀÈÉÌÒÙ]', '', testo)
     return testo
 
+# --- FUNZIONE PER AGGIUNGERE I CAPOVERSI E RENDERE IL TESTO PIU' ARMONICO ---
+def formatta_paragrafo(testo: str) -> str:
+    if not testo: return ""
+    # Sostituisce ". " con ".<br><br>" per andare a capo dopo ogni punto
+    return testo.replace(". ", ".<br><br>")
+
 # --- FUNZIONE BLINDATA CONTRO I VUOTI DELL'AI ---
 async def _chiama_ai_con_retry(prompt: str, max_tokens: int, min_len: int = 40) -> str:
     for tentativo in range(3):
@@ -158,15 +164,15 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_aspetti += f"<tr><td>{p1}</td><td>{tipo}</td><td>{p2}</td><td>{significato_asp}</td></tr>"
     tab_aspetti += "</table>"
 
-    # TRANSITI (Con esempi ipotetici)
+    # TRANSITI (Riscritti senza troncare le frasi)
     transiti_list = report.get("transiti_lenti_12_mesi", [])
     tab_transiti = "<table class='dati'><tr><th>Transito</th><th>Aspetto</th><th>Al tuo</th><th>Significato</th></tr>"
     if transiti_list:
         for t in transiti_list[:10]:
             sign_orig = t.get('significato', '')
             if sign_orig:
-                prompt_breve = f"Riscrivi questo significato astrologico in una frase di massimo 20 parole. Dai un'idea concreta di come potrebbe manifestarsi (es. 'potresti sentire il bisogno di...'), ma senza essere assoluto: '{sign_orig}'"
-                sign_breve = await _chiama_ai_con_retry(prompt_breve, max_tokens=40, min_len=10)
+                prompt_breve = f"Riscrivi questo significato astrologico in una frase di massimo 25 parole. Dai un'idea concreta di come potrebbe manifestarsi (es. 'potresti sentire il bisogno di...'), ma senza essere assoluto. ASSICURATI DI COMPLETARE LA FRASE SENZA TRONCARLA: '{sign_orig}'"
+                sign_breve = await _chiama_ai_con_retry(prompt_breve, max_tokens=150, min_len=15)
             else:
                 sign_breve = "Energia in trasformazione."
             tab_transiti += f"<tr><td>{t.get('pianeta_transito')}</td><td>{t.get('aspetto')}</td><td>{t.get('punto_natale')}</td><td>{sign_breve}</td></tr>"
@@ -174,13 +180,18 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_transiti += "<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il 2027.</td></tr>"
     tab_transiti += "</table>"
 
-    # IDENTITÀ
+    # IDENTITÀ (Con formattazione paragrafi)
     sole_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'identità di {nome} con Sole in {segno_sole}. Non includere il conteggio delle parole nel testo.", max_tokens=300) or "Il tuo Sole brilla."
     asc_segno = get_segno_da_longitudine(tema.get("ascendant", 0))
     asc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'Ascendente in {asc_segno} di {nome}.", max_tokens=300) or "Il tuo Ascendente ti guida."
     luna_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sulla Luna in {segno_luna} di {nome}.", max_tokens=300) or "La tua Luna ti dona sensibilità."
     mc_segno = get_segno_da_longitudine(tema.get("mc", 0))
     mc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sul Medio Cielo in {mc_segno} di {nome}.", max_tokens=300) or "Il tuo Medio Cielo indica la strada."
+
+    sole_txt = formatta_paragrafo(sole_txt)
+    asc_txt = formatta_paragrafo(asc_txt)
+    luna_txt = formatta_paragrafo(luna_txt)
+    mc_txt = formatta_paragrafo(mc_txt)
 
     # SEGNI COMPATIBILI
     COMPATIBILI = {
@@ -218,6 +229,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     if not resoconto:
         resoconto = f"Caro {nome}, il 2027 si prospetta come un anno di profonda evoluzione. Le stelle ti invitano a guardare dentro te stesso e a coltivare i tuoi talenti nascosti. È il momento di lasciare andare ciò che non ti serve più e di abbracciare le nuove opportunità che l'universo ha in serbo per te. Con il tuo Sole in {segno_sole}, la tua sensibilità sarà la tua guida."
     
+    resoconto = formatta_paragrafo(resoconto)
     if resoconto:
         resoconto = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{resoconto[0]}</span>{resoconto[1:]}"
 
@@ -230,14 +242,14 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelline_html = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_mese)}</span>"
         
         prompt_mese = f"Scrivi un testo di circa 200 parole per il mese di {mese} 2027 per {nome} (Sole in {segno_sole}). Parla dell'energia del mese. Per renderlo utile, inserisci un esempio concreto su come questa energia potrebbe manifestarsi (es. 'potresti sentirti spinto a...' oppure 'un possibile scenario è...'), senza dare nulla per certo."
-        testo_mese = await _chiama_ai_con_retry(prompt_mese, max_tokens=500, min_len=100) or f"Il mese di {mese} porta nuove energie e ti invita a riflettere sui tuoi obiettivi."
+        testo_mese = await _chiama_ai_con_retry(prompt_mese, max_tokens=600, min_len=100) or f"Il mese di {mese} porta nuove energie e ti invita a riflettere sui tuoi obiettivi."
         
+        testo_mese = formatta_paragrafo(testo_mese)
         if testo_mese:
             testo_mese = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{testo_mese[0]}</span>{testo_mese[1:]}"
         
         stelle_box = f"<div style='text-align: center; margin-bottom: 15px; font-size: 12pt; color: #333;'><strong>Le stelle indicano:</strong> {stelline_html}</div>"
         
-        # Loghi del periodo ripristinati
         segno_mese, sym_mese = SEGNI_MESI.get(mese, ("Ariete", "♈"))
         decorazione_mese = f"""
         <div style='margin-top: 50px; text-align: center; border-top: 1px solid #e0d5c1; padding-top: 20px; page-break-inside: avoid;'>
@@ -257,11 +269,12 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelline_ambito = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_ambito)}</span>"
         
         prompt_ambito = f"Scrivi un capitolo di circa 250 parole sull'ambito '{titolo}' per {nome} nel 2027. Contesto: {contesto}. Tono: empatico. Inserisci un possibile scenario o esempio pratico su come questa energia potrebbe manifestarsi nella sua vita, lasciando intendere che ci sono più sfaccettature da esplorare."
-        testo_ambito = await _chiama_ai_con_retry(prompt_ambito, max_tokens=600, min_len=150)
+        testo_ambito = await _chiama_ai_con_retry(prompt_ambito, max_tokens=700, min_len=150)
         
         if not testo_ambito:
             testo_ambito = f"Quest'anno l'energia del tuo tema natale ti guida a esplorare nuove dimensioni di {titolo.lower()}. Le stelle suggeriscono di ascoltare il tuo intuito e di muoverti con coraggio verso ciò che desideri."
         
+        testo_ambito = formatta_paragrafo(testo_ambito)
         settori_html += f"<div class='capitolo'><h2>{titolo}</h2><div style='text-align: center; margin-bottom: 15px; font-size: 14pt;'>Le stelle indicano: {stelline_ambito}</div><p>{testo_ambito}</p></div>"
 
     # --- COMPONIAMO L'HTML ---
