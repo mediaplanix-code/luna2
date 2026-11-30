@@ -14,11 +14,10 @@ def pulisci_testo(testo: str) -> str:
     testo = re.sub(r'[^\w\s\.\,\;\:\!\?\'\"\(\)\-àèéìòùÀÈÉÌÒÙ]', '', testo)
     return testo
 
-# --- FUNZIONE PER AGGIUNGERE I CAPOVERSI E RENDERE IL TESTO PIU' ARMONICO ---
+# --- FUNZIONE PER ANDARE A CAPO DOPO I PUNTI (un solo <br> per non allungare troppo) ---
 def formatta_paragrafo(testo: str) -> str:
     if not testo: return ""
-    # Sostituisce ". " con ".<br><br>" per andare a capo dopo ogni punto
-    return testo.replace(". ", ".<br><br>")
+    return testo.replace(". ", ".<br>")
 
 # --- FUNZIONE BLINDATA CONTRO I VUOTI DELL'AI ---
 async def _chiama_ai_con_retry(prompt: str, max_tokens: int, min_len: int = 40) -> str:
@@ -180,18 +179,13 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_transiti += "<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il 2027.</td></tr>"
     tab_transiti += "</table>"
 
-    # IDENTITÀ (Con formattazione paragrafi)
+    # IDENTITÀ (SENZA formattazione paragrafi)
     sole_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'identità di {nome} con Sole in {segno_sole}. Non includere il conteggio delle parole nel testo.", max_tokens=300) or "Il tuo Sole brilla."
     asc_segno = get_segno_da_longitudine(tema.get("ascendant", 0))
     asc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'Ascendente in {asc_segno} di {nome}.", max_tokens=300) or "Il tuo Ascendente ti guida."
     luna_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sulla Luna in {segno_luna} di {nome}.", max_tokens=300) or "La tua Luna ti dona sensibilità."
     mc_segno = get_segno_da_longitudine(tema.get("mc", 0))
     mc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sul Medio Cielo in {mc_segno} di {nome}.", max_tokens=300) or "Il tuo Medio Cielo indica la strada."
-
-    sole_txt = formatta_paragrafo(sole_txt)
-    asc_txt = formatta_paragrafo(asc_txt)
-    luna_txt = formatta_paragrafo(luna_txt)
-    mc_txt = formatta_paragrafo(mc_txt)
 
     # SEGNI COMPATIBILI
     COMPATIBILI = {
@@ -233,7 +227,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     if resoconto:
         resoconto = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{resoconto[0]}</span>{resoconto[1:]}"
 
-    # MESI (Ripristinata la lunghezza e aggiunti esempi concreti)
+    # MESI
     mesi_nomi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
     capitoli_mesi = ""
     
@@ -251,8 +245,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_box = f"<div style='text-align: center; margin-bottom: 15px; font-size: 12pt; color: #333;'><strong>Le stelle indicano:</strong> {stelline_html}</div>"
         
         segno_mese, sym_mese = SEGNI_MESI.get(mese, ("Ariete", "♈"))
+        # Margine ridotto da 50px a 20px per non far uscire il logo dalla pagina
         decorazione_mese = f"""
-        <div style='margin-top: 50px; text-align: center; border-top: 1px solid #e0d5c1; padding-top: 20px; page-break-inside: avoid;'>
+        <div style='margin-top: 20px; text-align: center; border-top: 1px solid #e0d5c1; padding-top: 15px; page-break-inside: avoid;'>
             <div style='font-size: 45pt; color: #b89752; line-height: 1;'>{sym_mese}</div>
             <div style='font-family: Cinzel, serif; font-size: 13pt; color: #0d1321; letter-spacing: 2px; margin-top: 10px;'>IL SOLE IN {segno_mese.upper()}</div>
         </div>
@@ -260,7 +255,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         
         capitoli_mesi += f"<div class='capitolo'><h2>{mese} 2027</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
 
-    # AMBITI (Ripristinata la lunghezza e aggiunti esempi concreti)
+    # AMBITI
     settori_html = ""
     ambiti = [("Amore e Relazioni", f"Venere in {tema.get('planets', {}).get('Venere', {}).get('segno', '')}"), ("Lavoro e Carriera", f"Marte in {tema.get('planets', {}).get('Marte', {}).get('segno', '')}"), ("Salute e Benessere", f"Luna in {segno_luna}"), ("Crescita Personale", f"Nodo Nord in {tema.get('planets', {}).get('NodoNord', {}).get('segno', '')}")]
     
