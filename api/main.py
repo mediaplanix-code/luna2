@@ -1079,6 +1079,9 @@ async def cron_alert_mensili(request: Request):
         if request.headers.get("x-cron-secret", "") != CRON_SECRET: raise HTTPException(status_code=403, detail="Non autorizzato.")
         if not SUPABASE_URL or not SUPABASE_KEY: raise HTTPException(status_code=500, detail="Supabase non configurato.")
 
+        # Importiamo la funzione per calcolare le stelle del singolo transito
+        from transiti import calcola_stelle_transiti
+
         sb = create_client(SUPABASE_URL, SUPABASE_KEY)
         
         # 1. Prendiamo tutti gli alert non inviati
@@ -1125,17 +1128,30 @@ async def cron_alert_mensili(request: Request):
                 # Formattiamo il messaggio
                 descrizione = alert_da_inviare.get("descrizione", "")
                 parti = descrizione.split("_")
+                
                 if len(parti) >= 3:
-                    testo_evento = f"{parti[0]} in {parti[1]} al tuo {parti[2]}"
+                    pianeta = parti[0]
+                    aspetto = parti[1]
+                    punto_natale = parti[2]
+                    testo_evento = f"{pianeta} in {aspetto} al tuo {punto_natale}"
+                    
+                    # Calcoliamo le stelle per questo singolo transito
+                    stelle_num = calcola_stelle_transiti([{
+                        "pianeta_transito": pianeta, 
+                        "aspetto": aspetto
+                    }])
+                    stelle_str = "★" * stelle_num + "☆" * (5 - stelle_num)
+                    testo_evento += f" <b>{stelle_str}</b>"
                 else:
                     testo_evento = descrizione
 
                 # Se è un alert veloce, aggiungiamo un'emoji diversa o un testo più snello
                 tipo_alert = alert_da_inviare.get("tipo", "transito_lento")
+                
                 if tipo_alert == "transito_veloce":
-                    testo = f"Ciao <b>{nome}</b>, un soffio dalle stelle 🌬️\n\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Scopri di più nella tua sala</a>"
+                    testo = f"Un soffio dalle stelle... 🌬️\n\nCiao <b>{nome}</b>,\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Scopri di più nella tua sala</a>"
                 else:
-                    testo = f"Ciao <b>{nome}</b>, un segnale importante dalle stelle 🌙\n\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Approfondisci nella tua sala</a>"
+                    testo = f"Un segnale importante dalle stelle... 🌙\n\nCiao <b>{nome}</b>,\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Approfondisci nella tua sala</a>"
 
                 await send_telegram(chat_id, testo)
                 
