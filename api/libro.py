@@ -5,7 +5,6 @@ import re
 from datetime import datetime
 from weasyprint import HTML
 from ai import _chiama_ai
-from supabase import create_client
 from transiti import calcola_stelle_mese, calcola_stelle_settore, calcola_stelle_transiti
 
 def pulisci_testo(testo: str) -> str:
@@ -131,7 +130,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     transiti_lenti = report.get("transiti_lenti_12_mesi", [])
     transiti_veloci = report.get("transiti_veloci_30_giorni", [])
 
-    # TABELLE
     tab_pianeti = "<table class='dati'><tr><th>Pianeta</th><th>Posizione</th><th>Significato</th></tr>"
     for nome_p, dati_p in tema.get("planets", {}).items():
         segno = dati_p.get('segno', '')
@@ -206,8 +204,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         """
     compatibili_html += "</ul>"
 
-    # RESOCONTO ANNUALE (Stelle Reali: media dei mesi o calcolo sui transiti dell'anno)
-    # Per l'anno intero, usiamo i transiti lenti dell'anno
     stelle_anno = calcola_stelle_transiti(transiti_lenti)
     stelle_anno_html = f"<div style='text-align: center; margin-bottom: 20px; font-size: 20pt; color: #b89752;'>{render_stelle(stelle_anno)}</div>"
     
@@ -221,7 +217,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     if resoconto:
         resoconto = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{resoconto[0]}</span>{resoconto[1:]}"
 
-    # MESI (Stelle Reali)
     mesi_nomi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
     capitoli_mesi = ""
     
@@ -248,7 +243,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         
         capitoli_mesi += f"<div class='capitolo'><h2>{mese} 2027</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
 
-    # AMBITI (Stelle Reali per settore)
     settori_html = ""
     ambiti = [
         ("Amore e Relazioni", "Amore e relazioni", f"Venere in {tema.get('planets', {}).get('Venere', {}).get('segno', '')}"), 
@@ -270,7 +264,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         testo_ambito = formatta_paragrafo(testo_ambito)
         settori_html += f"<div class='capitolo'><h2>{titolo}</h2><div style='text-align: center; margin-bottom: 15px; font-size: 14pt;'>Le stelle indicano: {stelline_ambito}</div><p>{testo_ambito}</p></div>"
 
-    # --- COMPONIAMO L'HTML ---
     template_path = os.path.join(os.path.dirname(__file__), "template_libro.html")
     with open(template_path, "r", encoding="utf-8") as f:
         html_content = f.read()
@@ -346,18 +339,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     html_content = html_content.replace('<div id="contenuto"></div>', f'<div id="contenuto">{corpo_libro}</div>')
     html_content = html_content.replace('</body>', '<div style="text-align:center; font-size:9pt; color:#aaa; position:fixed; bottom:0; width:100%;">© TUFELIA.com — Marchio Registrato | www.tufelia.com</div></body>')
     
+    # RESTITUIAMO IL PERCORSO DEL FILE TEMPORANEO
     nome_file = f"libro_{profile['id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}.pdf"
     percorso_temp = os.path.join("/tmp", nome_file)
     HTML(string=html_content).write_pdf(percorso_temp)
     
-    supabase_url = os.getenv("SUPABASE_URL")
-    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-    sb = create_client(supabase_url, supabase_key)
-    
-    with open(percorso_temp, "rb") as f:
-        sb.storage.from_("libri").upload(path=nome_file, file=f, file_options={"content-type": "application/pdf"})
-    
-    url_pubblico = sb.storage.from_("libri").get_public_url(nome_file)
-    os.remove(percorso_temp)
-    
-    return url_pubblico
+    return percorso_temp
