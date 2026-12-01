@@ -1284,22 +1284,28 @@ async def cron_genera_libri(request: Request):
         settori = await genera_settori_tema(report)
 
         from libro import genera_libro_completo
-        url_pubblico = await genera_libro_completo(profile, report, tema, settori)
-
-        sb.table("libri_in_coda").update({
-            "stato": "completato",
-            "url_pdf": url_pubblico
-        }).eq("id", libro_da_generare["id"]).execute()
+        percorso_file = await genera_libro_completo(profile, report, tema, settori)
 
         # INVIO EMAIL AL CLIENTE
         email_cliente = profile.get("email")
         nome_cliente = profile.get("nome", "Cliente")
+        
         if email_cliente:
-            await invia_email_libro(email_cliente, nome_cliente, url_pubblico)
+            await invia_email_libro(email_cliente, nome_cliente, percorso_file)
         else:
             print(f"=== NESSUN EMAIL PER IL PROFILO {profile_id} ===")
 
-        return {"status": "ok", "message": "Libro generato e email inviata.", "url": url_pubblico}
+        # ELIMINIAMO IL FILE TEMPORANEO
+        if os.path.exists(percorso_file):
+            os.remove(percorso_file)
+            print(f"=== FILE TEMPORANEO {percorso_file} ELIMINATO ===")
+
+        sb.table("libri_in_coda").update({
+            "stato": "completato",
+            "url_pdf": "inviato_via_email" # Segnaposto, non c'è più un URL
+        }).eq("id", libro_da_generare["id"]).execute()
+
+        return {"status": "ok", "message": "Libro generato, inviato via email e file temporaneo eliminato."}
 
     except HTTPException: raise
     except Exception as e:
