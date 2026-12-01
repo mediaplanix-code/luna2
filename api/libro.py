@@ -1,12 +1,12 @@
 import os
 import math
 import asyncio
-import hashlib
 import re
 from datetime import datetime
 from weasyprint import HTML
 from ai import _chiama_ai
 from supabase import create_client
+from transiti import calcola_stelle_mese, calcola_stelle_settore, calcola_stelle_transiti
 
 def pulisci_testo(testo: str) -> str:
     if not testo: return ""
@@ -14,12 +14,10 @@ def pulisci_testo(testo: str) -> str:
     testo = re.sub(r'[^\w\s\.\,\;\:\!\?\'\"\(\)\-àèéìòùÀÈÉÌÒÙ]', '', testo)
     return testo
 
-# --- FUNZIONE PER ANDARE A CAPO DOPO I PUNTI (un solo <br> per non allungare troppo) ---
 def formatta_paragrafo(testo: str) -> str:
     if not testo: return ""
     return testo.replace(". ", ".<br>")
 
-# --- FUNZIONE BLINDATA CONTRO I VUOTI DELL'AI ---
 async def _chiama_ai_con_retry(prompt: str, max_tokens: int, min_len: int = 40) -> str:
     for tentativo in range(3):
         risposta = await _chiama_ai(prompt, max_tokens)
@@ -119,10 +117,6 @@ SEGNI_MESI = {
     "Ottobre": ("Scorpione", "♏"), "Novembre": ("Sagittario", "♐"), "Dicembre": ("Capricorno", "♑")
 }
 
-def get_stelle_finte(nome: str, contesto: str) -> int:
-    hash_val = int(hashlib.md5(f"{nome}_{contesto}".encode()).hexdigest(), 16)
-    return (hash_val % 5) + 1
-
 def render_stelle(num: int) -> str:
     return "★" * num + "☆" * (5 - num)
 
@@ -133,6 +127,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     simboli_segni = {"Ariete": "♈", "Toro": "♉", "Gemelli": "♊", "Cancro": "♋", "Leone": "♌", "Vergine": "♍", "Bilancia": "♎", "Scorpione": "♏", "Sagittario": "♐", "Capricorno": "♑", "Acquario": "♒", "Pesci": "♓"}
     simbolo_segno = simboli_segni.get(segno_sole, "✦")
     ruota_svg = genera_ruota_svg(tema)
+
+    transiti_lenti = report.get("transiti_lenti_12_mesi", [])
+    transiti_veloci = report.get("transiti_veloci_30_giorni", [])
 
     # TABELLE
     tab_pianeti = "<table class='dati'><tr><th>Pianeta</th><th>Posizione</th><th>Significato</th></tr>"
@@ -163,11 +160,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_aspetti += f"<tr><td>{p1}</td><td>{tipo}</td><td>{p2}</td><td>{significato_asp}</td></tr>"
     tab_aspetti += "</table>"
 
-    # TRANSITI (Riscritti senza troncare le frasi)
-    transiti_list = report.get("transiti_lenti_12_mesi", [])
     tab_transiti = "<table class='dati'><tr><th>Transito</th><th>Aspetto</th><th>Al tuo</th><th>Significato</th></tr>"
-    if transiti_list:
-        for t in transiti_list[:10]:
+    if transiti_lenti:
+        for t in transiti_lenti[:10]:
             sign_orig = t.get('significato', '')
             if sign_orig:
                 prompt_breve = f"Riscrivi questo significato astrologico in una frase di massimo 25 parole. Dai un'idea concreta di come potrebbe manifestarsi (es. 'potresti sentire il bisogno di...'), ma senza essere assoluto. ASSICURATI DI COMPLETARE LA FRASE SENZA TRONCARLA: '{sign_orig}'"
@@ -179,7 +174,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         tab_transiti += "<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il 2027.</td></tr>"
     tab_transiti += "</table>"
 
-    # IDENTITÀ (SENZA formattazione paragrafi)
     sole_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'identità di {nome} con Sole in {segno_sole}. Non includere il conteggio delle parole nel testo.", max_tokens=300) or "Il tuo Sole brilla."
     asc_segno = get_segno_da_longitudine(tema.get("ascendant", 0))
     asc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'Ascendente in {asc_segno} di {nome}.", max_tokens=300) or "Il tuo Ascendente ti guida."
@@ -187,7 +181,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     mc_segno = get_segno_da_longitudine(tema.get("mc", 0))
     mc_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sul Medio Cielo in {mc_segno} di {nome}.", max_tokens=300) or "Il tuo Medio Cielo indica la strada."
 
-    # SEGNI COMPATIBILI
     COMPATIBILI = {
         "Ariete": ["Leone", "Sagittario", "Gemelli", "Acquario"], "Toro": ["Vergine", "Capricorno", "Cancro", "Pesci"],
         "Gemelli": ["Bilancia", "Acquario", "Ariete", "Leone"], "Cancro": ["Scorpione", "Pesci", "Toro", "Vergine"],
@@ -213,8 +206,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         """
     compatibili_html += "</ul>"
 
-    # RESOCONTO ANNUALE
-    stelle_anno = get_stelle_finte(nome, "2027")
+    # RESOCONTO ANNUALE (Stelle Reali: media dei mesi o calcolo sui transiti dell'anno)
+    # Per l'anno intero, usiamo i transiti lenti dell'anno
+    stelle_anno = calcola_stelle_transiti(transiti_lenti)
     stelle_anno_html = f"<div style='text-align: center; margin-bottom: 20px; font-size: 20pt; color: #b89752;'>{render_stelle(stelle_anno)}</div>"
     
     prompt_resoconto = f"Scrivi un resoconto annuale per il 2027 per {nome} (Sole in {segno_sole}). Massimo 300 parole. Tono: ispirazionale. Lascia un senso di apertura."
@@ -227,12 +221,12 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     if resoconto:
         resoconto = f"<span style='font-size: 40pt; float: left; line-height: 1; margin-right: 10px; color: #b89752; font-family: Cinzel;'>{resoconto[0]}</span>{resoconto[1:]}"
 
-    # MESI
+    # MESI (Stelle Reali)
     mesi_nomi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
     capitoli_mesi = ""
     
     for mese in mesi_nomi:
-        stelle_mese = get_stelle_finte(nome, mese)
+        stelle_mese = calcola_stelle_mese(mese, transiti_lenti, transiti_veloci)
         stelline_html = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_mese)}</span>"
         
         prompt_mese = f"Scrivi un testo di circa 200 parole per il mese di {mese} 2027 per {nome} (Sole in {segno_sole}). Parla dell'energia del mese. Per renderlo utile, inserisci un esempio concreto su come questa energia potrebbe manifestarsi (es. 'potresti sentirti spinto a...' oppure 'un possibile scenario è...'), senza dare nulla per certo."
@@ -245,7 +239,6 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_box = f"<div style='text-align: center; margin-bottom: 15px; font-size: 12pt; color: #333;'><strong>Le stelle indicano:</strong> {stelline_html}</div>"
         
         segno_mese, sym_mese = SEGNI_MESI.get(mese, ("Ariete", "♈"))
-        # Margine ridotto da 50px a 20px per non far uscire il logo dalla pagina
         decorazione_mese = f"""
         <div style='margin-top: 20px; text-align: center; border-top: 1px solid #e0d5c1; padding-top: 15px; page-break-inside: avoid;'>
             <div style='font-size: 45pt; color: #b89752; line-height: 1;'>{sym_mese}</div>
@@ -255,12 +248,17 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         
         capitoli_mesi += f"<div class='capitolo'><h2>{mese} 2027</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
 
-    # AMBITI
+    # AMBITI (Stelle Reali per settore)
     settori_html = ""
-    ambiti = [("Amore e Relazioni", f"Venere in {tema.get('planets', {}).get('Venere', {}).get('segno', '')}"), ("Lavoro e Carriera", f"Marte in {tema.get('planets', {}).get('Marte', {}).get('segno', '')}"), ("Salute e Benessere", f"Luna in {segno_luna}"), ("Crescita Personale", f"Nodo Nord in {tema.get('planets', {}).get('NodoNord', {}).get('segno', '')}")]
+    ambiti = [
+        ("Amore e Relazioni", "Amore e relazioni", f"Venere in {tema.get('planets', {}).get('Venere', {}).get('segno', '')}"), 
+        ("Lavoro e Carriera", "Lavoro e carriera", f"Marte in {tema.get('planets', {}).get('Marte', {}).get('segno', '')}"), 
+        ("Salute e Benessere", "Salute e benessere", f"Luna in {segno_luna}"), 
+        ("Crescita Personale", "Crescita personale", f"Nodo Nord in {tema.get('planets', {}).get('NodoNord', {}).get('segno', '')}")
+    ]
     
-    for titolo, contesto in ambiti:
-        stelle_ambito = get_stelle_finte(nome, titolo)
+    for titolo, settore_key, contesto in ambiti:
+        stelle_ambito = calcola_stelle_settore(settore_key, transiti_lenti, transiti_veloci)
         stelline_ambito = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_ambito)}</span>"
         
         prompt_ambito = f"Scrivi un capitolo di circa 250 parole sull'ambito '{titolo}' per {nome} nel 2027. Contesto: {contesto}. Tono: empatico. Inserisci un possibile scenario o esempio pratico su come questa energia potrebbe manifestarsi nella sua vita, lasciando intendere che ci sono più sfaccettature da esplorare."
