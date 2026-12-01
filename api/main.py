@@ -1151,7 +1151,7 @@ async def cron_alert_mensili(request: Request):
                 if tipo_alert == "transito_veloce":
                     testo = f"Un soffio dalle stelle... 🌬️\n\nCiao <b>{nome}</b>,\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Scopri di più nella tua sala</a>"
                 else:
-                    testo = f"Un segnale importante dalle stelle... 🌙\n\nCiao <b>{nome}</b>,\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Approfondisci nella tua sala</a>"
+                    testo = f"Un segnale importante dalle stelle... \n\nCiao <b>{nome}</b>,\n{testo_evento}\n\n🌐 <a href='{SITE_URL}/sala'>Approfondisci nella tua sala</a>"
 
                 await send_telegram(chat_id, testo)
                 
