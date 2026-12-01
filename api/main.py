@@ -599,8 +599,8 @@ async def ferma_voce(token: str):
 
 @app.get("/sala/{token}")
 async def get_sala(token: str):
-    # IMPORTAZIONE SICURA (evita di toccare la cima del file)
-    from transiti import calcola_transiti_lenti, calcola_transiti_veloci, calcola_stelle_mese, calcola_stelle_settore
+    # IMPORTAZIONE CORRETTA (aggiunta calcola_stelle_transiti)
+    from transiti import calcola_transiti_lenti, calcola_transiti_veloci, calcola_stelle_mese, calcola_stelle_settore, calcola_stelle_transiti
     
     sb = create_client(SUPABASE_URL, SUPABASE_KEY)
     res = sb.table("profiles").select("*").eq("access_token", token).execute()
@@ -635,7 +635,7 @@ async def get_sala(token: str):
         "lavoro": calcola_stelle_settore("Lavoro e carriera", transiti_lenti, transiti_veloci),
         "salute": calcola_stelle_settore("Salute e benessere", transiti_lenti, transiti_veloci),
         "crescita": calcola_stelle_settore("Crescita personale", transiti_lenti, transiti_veloci),
-        "previsioni": calcola_stelle_transiti(transiti_lenti), # <-- AGGIUNTO
+        "previsioni": calcola_stelle_transiti(transiti_lenti),
     }
 
     transits_data = {"transits": {}, "aspects_to_natal": []}
@@ -682,7 +682,7 @@ async def get_sala(token: str):
             "compatibilita_usate": profile.get("compatibilita_usate", 0),
             "ultima_compatibilita": profile.get("ultima_compatibilita"),
         },
-        "stelle": stelle, # <--- ORA LE STELLE SONO QUI
+        "stelle": stelle, 
         "chart": {
             "planets": tema["planets"], "planets_in_houses": tema["planets_in_houses"],
             "houses": tema["houses"], "aspects": tema["aspects"],
