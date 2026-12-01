@@ -50,7 +50,6 @@ function ConsulenzaContent() {
   const frameCountRef = useRef(0);
   const maxVolumeRef = useRef(0);
   
-  // NUOVO: Array per tenere traccia degli audio in riproduzione
   const activeAudioSourcesRef = useRef<AudioBufferSourceNode[]>([]);
 
   const etichetteFocus: Record<string, string> = {
@@ -96,7 +95,6 @@ function ConsulenzaContent() {
 
   const vaiAlPagamento = () => { window.location.href = STRIPE_PAYMENT_LINK; };
 
-  // NUOVO: Funzione per svuotare la coda audio
   const stopAndClearAudioQueue = () => {
     activeAudioSourcesRef.current.forEach(source => {
       try { source.stop(); } catch(e) {}
@@ -135,7 +133,6 @@ function ConsulenzaContent() {
       await audioCtx.resume(); 
 
       const source = audioCtx.createMediaStreamSource(stream);
-      // MANTENUTO 4096 (se funziona, non lo tocchiamo)
       const processor = audioCtx.createScriptProcessor(4096, 1, 1);
       processorRef.current = processor;
 
@@ -159,7 +156,6 @@ function ConsulenzaContent() {
                 }
               }
             },
-            // NUOVO: Configurazione per l'interruzione immediata
             realtimeInputConfig: {
               automaticActivityDetection: {
                 disabled: false,
@@ -198,7 +194,7 @@ function ConsulenzaContent() {
             clientContent: {
               turns: [{
                 role: "user",
-                parts: [{ text: "Ciao tuFelia, presentati brevemente in due frasi." }]
+                parts: [{ text: "Ciao TUFELIA, presentati brevemente in due frasi." }]
               }],
               turnComplete: true
             }
@@ -245,7 +241,6 @@ function ConsulenzaContent() {
           }
         }
 
-        // NUOVO: Se l'utente interrompe, svuota l'audio in riproduzione
         if (msg.serverContent?.interrupted) {
           console.log("L'utente ha interrotto. Svuoto la coda audio.");
           stopAndClearAudioQueue();
@@ -279,7 +274,6 @@ function ConsulenzaContent() {
               sourceNode.start(nextPlayTimeRef.current);
               nextPlayTimeRef.current += audioBuffer.duration;
 
-              // NUOVO: Aggiungi alla lista degli audio attivi
               activeAudioSourcesRef.current.push(sourceNode);
               sourceNode.onended = () => {
                 activeAudioSourcesRef.current = activeAudioSourcesRef.current.filter(s => s !== sourceNode);
@@ -340,7 +334,7 @@ function ConsulenzaContent() {
   };
 
   if (inCaricamento) {
-    return <div className="canvas"><div className="topbar"><div className="brand">✦ tuFelia</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Caricamento...</p></div>;
+    return <div className="canvas"><div className="topbar"><div className="brand">✦ TUFELIA</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Caricamento...</p></div>;
   }
 
   const haCredito = credito >= 30;
@@ -349,7 +343,7 @@ function ConsulenzaContent() {
     <div className="canvas">
       <div className="topbar">
         <Link href={focus.startsWith('compatibilita') ? '/compatibilita' : '/sala'} className="back">← Indietro</Link>
-        <div className="brand">✦ tuFelia</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>{etichetta}</h1>
@@ -358,13 +352,13 @@ function ConsulenzaContent() {
       {haCredito ? (
         <div style={{ background: 'rgba(6,214,160,0.06)', border: '1px solid rgba(6,214,160,0.3)', borderRadius: '10px', padding: '24px 20px', marginBottom: '20px', textAlign: 'center' }}>
           <p style={{ fontSize: '14px', color: 'var(--text)', marginBottom: '16px' }}>
-            {chiamataAttiva ? 'Luna è in linea. Parla pure.' : inAvvio ? 'Sto connettendo le stelle...' : 'Hai un credito attivo. Puoi parlare con Luna.'}
+            {chiamataAttiva ? 'TUFELIA è in linea. Parla pure.' : inAvvio ? 'Sto connettendo le stelle...' : 'Hai un credito attivo. Puoi parlare con TUFELIA.'}
           </p>
 
           {!chiamataAttiva ? (
             <button onClick={avviaChiamata} disabled={inAvvio} className="cta" style={{ fontSize: '16px', padding: '16px', width: '100%', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', opacity: inAvvio ? 0.5 : 1 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-              {inAvvio ? 'Connessione in corso...' : 'Parla con Luna'}
+              {inAvvio ? 'Connessione in corso...' : 'Parla con TUFELIA'}
             </button>
           ) : (
             <button onClick={fermaChiamata} className="cta" style={{ fontSize: '16px', padding: '16px', width: '100%', marginBottom: '16px', background: 'transparent', border: '1px solid #EF476F', color: '#EF476F', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
@@ -419,7 +413,7 @@ function ConsulenzaContent() {
 
 export default function ConsulenzaPage() {
   return (
-    <Suspense fallback={<div className="canvas"><div className="topbar"><div className="brand">✦ tuFelia</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Caricamento...</p></div>}>
+    <Suspense fallback={<div className="canvas"><div className="topbar"><div className="brand">✦ TUFELIA</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Caricamento...</p></div>}>
       <ConsulenzaContent />
     </Suspense>
   );
