@@ -90,7 +90,6 @@ function SalaContent() {
   const [token, setToken] = useState<string | null>(null);
   const [settori, setSettori] = useState<any>(null);
   const [loadingSettori, setLoadingSettori] = useState(false);
-  // MODIFICA 1: Usiamo oroscopoData invece di oroscopo
   const [oroscopoData, setOroscopoData] = useState<any>(null);
   const [loadingOroscopo, setLoadingOroscopo] = useState(false);
 
@@ -138,7 +137,6 @@ function SalaContent() {
     fetch(`https://luna2-api.onrender.com/oroscopo/${token}`, { signal: abortController.signal })
       .then(r => r.json())
       .then(d => {
-        // MODIFICA 2: Salviamo tutto l'oggetto (con date e stelle)
         if (d.oroscopo) setOroscopoData(d);
       })
       .catch(() => {})
@@ -169,7 +167,7 @@ function SalaContent() {
     return (
       <div className="canvas">
         <div className="topbar">
-          <div className="brand">✦ tuFelia</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)', fontSize: '16px' }}>
           Calcolo in corso...
@@ -183,7 +181,7 @@ function SalaContent() {
       <div className="canvas">
         <div className="topbar">
           <Link href="/" className="back">← Home</Link>
-          <div className="brand">✦ tuFelia</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <div className="error">Errore: {message}</div>
       </div>
@@ -218,7 +216,7 @@ function SalaContent() {
     <div className="canvas">
 
       <div className="topbar">
-        <div className="brand" style={{ fontSize: '16px' }}>✦ tuFelia</div>
+        <div className="brand" style={{ fontSize: '16px' }}>✦ TUFELIA</div>
         <div className="user" style={{ fontSize: '14px' }}>{nome} ▾</div>
       </div>
 
@@ -227,7 +225,6 @@ function SalaContent() {
         <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Ecco il tuo cielo.</p>
       </div>
 
-      {/* STELLE DEL MESE */}
       <div style={{ textAlign: 'center', marginBottom: '20px' }}>
         <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
           Le tue stelle di {stelle.mese.nome}
@@ -278,7 +275,6 @@ function SalaContent() {
       <div className="section-label" style={{ fontSize: '15px' }}>Il tuo oroscopo settimanale</div>
       <div className="accordion">
         <Accordion title="Leggi l'oroscopo della settimana" bare defaultOpen={true}>
-          {/* MODIFICA 3: Mostriamo date e stelle */}
           {loadingOroscopo ? (
             <p style={{ fontSize: '14px', color: 'var(--text-dim)', fontStyle: 'italic' }}>Sto interrogando le stelle... (potrebbe volerci mezzo minuto)</p>
           ) : oroscopoData ? (
@@ -400,8 +396,8 @@ function SalaContent() {
 
       <div className="section-label" style={{ marginTop: '30px', fontSize: '15px' }}>I tuoi sogni</div>
       <div className="accordion">
-        <Accordion title=" Racconta un sogno a tuFELIA" bare>
-          <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>Hai fatto un sogno che ti è rimasto dentro? Raccontalo a Luna. Un&apos;interpretazione gratuita a settimana.</p>
+        <Accordion title="Racconta un sogno a TUFELIA" bare>
+          <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>Hai fatto un sogno che ti è rimasto dentro? Raccontalo a TUFELIA. Un&apos;interpretazione gratuita a settimana.</p>
           <Link href="/sogni" className="btn-line" style={{ display: 'inline-block', width: '100%', textAlign: 'center', fontSize: '15px', marginTop: '10px' }}>Interpreta un sogno →</Link>
         </Accordion>
       </div>
@@ -446,7 +442,7 @@ function SalaContent() {
       <div style={{ display: 'flex', gap: '12px', marginTop: '30px' }}>
         <button onClick={() => router.push('/consulenza')} className="cta" style={{ flex: 1, fontSize: '15px', padding: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-          {haCredito ? 'Parla con Luna' : 'Prenota consulto'}
+          {haCredito ? 'Parla con TUFELIA' : 'Prenota consulto'}
         </button>
         <button onClick={() => router.push('/chat')} className="cta" style={{ flex: 1, fontSize: '15px', padding: '14px', background: 'transparent', border: '1px solid var(--text-dim)', color: 'var(--text-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -490,7 +486,7 @@ export default function SalaPage() {
     <Suspense fallback={
       <div className="canvas">
         <div className="topbar">
-          <div className="brand">✦ tuFelia</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Caricamento...</p>
       </div>
