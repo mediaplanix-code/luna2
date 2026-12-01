@@ -1370,12 +1370,22 @@ async def acquista_libro(token: str, background_tasks: BackgroundTasks):
         print(f"=== ERRORE acquista libro: {e} ===")
         raise HTTPException(status_code=500, detail=str(e))
 
-async def invia_email_libro(email_cliente: str, nome_cliente: str, url_libro: str):
-    """Invia l'email con il link al libro appena generato."""
+async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file: str):
+    """Invia l'email con il libro in allegato."""
+    import base64
     api_key = os.getenv("RESEND_API_KEY")
     if not api_key:
         print("=== ERRORE EMAIL: RESEND_API_KEY non configurata ===")
         return False
+    
+    if not os.path.exists(percorso_file):
+        print(f"=== ERRORE: File {percorso_file} non trovato ===")
+        return False
+
+    with open(percorso_file, "rb") as f:
+        file_content = f.read()
+    
+    file_base64 = base64.b64encode(file_content).decode('utf-8')
     
     html_content = f"""
     <div style="font-family: Georgia, serif; max-width: 100%; width: 100%; background-color: #fcfbf7; padding: 20px; box-sizing: border-box; color: #1a1a1a;">
@@ -1388,15 +1398,9 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, url_libro: st
             Il tuo libro astrologico personale è pronto. Abbiamo analizzato il tuo tema natale e i transiti del 2027 per creare un volume unico, dedicato solo a te.
         </p>
         
-        <div style="text-align: center; margin: 30px 0;">
-            <a href="{url_libro}" style="background-color: #0d1321; color: #ffd700; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-family: 'Cinzel', serif; font-size: 16px; border: 2px solid #b89752; display: inline-block;">
-                📖 Scarica il tuo libro
-            </a>
-        </div>
-        
-        <p style="font-size: 12px; color: #555; text-align: center; margin-top: 30px;">
-            Se il pulsante non funziona, copia e incolla questo link nel browser:<br>
-            <a href="{url_libro}" style="color: #b89752; word-break: break-all;">{url_libro}</a>
+        <p style="font-size: 14px; line-height: 1.6; margin-top: 30px; text-align: center;">
+            <strong>Trovi il tuo libro in allegato a questa email.</strong><br>
+            Puoi scaricarlo e conservarlo per consultarlo quando vuoi.
         </p>
         
         <div style="font-size: 11px; color: #999; text-align: center; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 20px;">
@@ -1410,18 +1414,24 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, url_libro: st
         "from": "tuFelia <noreply@tufelia.com>",
         "to": [email_cliente],
         "subject": f"Il tuo libro 'Il Tuo Cielo 2027' è pronto, {nome_cliente}!",
-        "html": html_content
+        "html": html_content,
+        "attachments": [
+            {
+                "filename": "Il_Tuo_Cielo_2027.pdf",
+                "content": file_base64
+            }
+        ]
     }
     
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=30) as client:
             r = await client.post(
                 "https://api.resend.com/emails",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                 json=payload
             )
             if r.status_code == 200:
-                print(f"=== EMAIL INVIATA a {email_cliente} ===")
+                print(f"=== EMAIL INVIATA CON ALLEGATO a {email_cliente} ===")
                 return True
             else:
                 print(f"=== ERRORE RESEND: {r.status_code} - {r.text} ===")
