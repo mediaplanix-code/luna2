@@ -599,6 +599,9 @@ async def ferma_voce(token: str):
 
 @app.get("/sala/{token}")
 async def get_sala(token: str):
+    # IMPORTAZIONE SICURA (evita di toccare la cima del file)
+    from transiti import calcola_transiti_lenti, calcola_transiti_veloci, calcola_stelle_mese, calcola_stelle_settore
+    
     sb = create_client(SUPABASE_URL, SUPABASE_KEY)
     res = sb.table("profiles").select("*").eq("access_token", token).execute()
     if not res.data: raise HTTPException(status_code=404, detail="Profilo non trovato")
@@ -608,6 +611,32 @@ async def get_sala(token: str):
         str(profile["birth_date"]), str(profile["birth_time"])[:5],
         float(profile["birth_lat"]), float(profile["birth_lon"]), 1.0,
     )
+    
+    # Calcolo dei transiti per le stelle (mese corrente e settori)
+    oggi_str = datetime.utcnow().strftime("%Y-%m-%d")
+    transiti_lenti = calcola_transiti_lenti(
+        data_inizio=oggi_str, planets=tema["planets"], houses=tema["houses"],
+        ascendant=tema["ascendant"], mc=tema["mc"],
+        planets_in_houses=tema["planets_in_houses"], mesi_finestra=12,
+    )
+    transiti_veloci = calcola_transiti_veloci(
+        data_inizio=oggi_str, planets=tema["planets"], houses=tema["houses"],
+        ascendant=tema["ascendant"], mc=tema["mc"],
+        planets_in_houses=tema["planets_in_houses"], giorni_finestra=30,
+    )
+
+    # Mese corrente
+    mesi_lista = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
+    mese_corrente = mesi_lista[datetime.now().month - 1]
+    
+    stelle = {
+        "mese": {"nome": mese_corrente, "stelle": calcola_stelle_mese(mese_corrente, transiti_lenti, transiti_veloci)},
+        "amore": calcola_stelle_settore("Amore e relazioni", transiti_lenti, transiti_veloci),
+        "lavoro": calcola_stelle_settore("Lavoro e carriera", transiti_lenti, transiti_veloci),
+        "salute": calcola_stelle_settore("Salute e benessere", transiti_lenti, transiti_veloci),
+        "crescita": calcola_stelle_settore("Crescita personale", transiti_lenti, transiti_veloci),
+    }
+
     transits_data = {"transits": {}, "aspects_to_natal": []}
     try:
         today = datetime.utcnow().strftime("%Y-%m-%d")
@@ -637,7 +666,7 @@ async def get_sala(token: str):
 
     return {
         "profile": {
-            "id": profile.get("id"), # <-- AGGIUNTO ID PER IL PULSANTE LIBRO
+            "id": profile.get("id"),
             "nome": profile.get("nome"), "email": profile.get("email"),
             "birth_date": str(profile.get("birth_date")),
             "birth_time": str(profile.get("birth_time"))[:5] if profile.get("birth_time") else None,
@@ -652,6 +681,7 @@ async def get_sala(token: str):
             "compatibilita_usate": profile.get("compatibilita_usate", 0),
             "ultima_compatibilita": profile.get("ultima_compatibilita"),
         },
+        "stelle": stelle, # <--- ORA LE STELLE SONO QUI
         "chart": {
             "planets": tema["planets"], "planets_in_houses": tema["planets_in_houses"],
             "houses": tema["houses"], "aspects": tema["aspects"],
