@@ -90,7 +90,8 @@ function SalaContent() {
   const [token, setToken] = useState<string | null>(null);
   const [settori, setSettori] = useState<any>(null);
   const [loadingSettori, setLoadingSettori] = useState(false);
-  const [oroscopo, setOroscopo] = useState<string | null>(null);
+  // MODIFICA 1: Usiamo oroscopoData invece di oroscopo
+  const [oroscopoData, setOroscopoData] = useState<any>(null);
   const [loadingOroscopo, setLoadingOroscopo] = useState(false);
 
   useEffect(() => {
@@ -137,7 +138,8 @@ function SalaContent() {
     fetch(`https://luna2-api.onrender.com/oroscopo/${token}`, { signal: abortController.signal })
       .then(r => r.json())
       .then(d => {
-        if (d.oroscopo) setOroscopo(d.oroscopo);
+        // MODIFICA 2: Salviamo tutto l'oggetto (con date e stelle)
+        if (d.oroscopo) setOroscopoData(d);
       })
       .catch(() => {})
       .finally(() => {
@@ -225,7 +227,7 @@ function SalaContent() {
         <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Ecco il tuo cielo.</p>
       </div>
 
-      {/* STELLE DEL MESE (Senza box, più pulito) */}
+      {/* STELLE DEL MESE */}
       <div style={{ textAlign: 'center', marginBottom: '20px' }}>
         <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
           Le tue stelle di {stelle.mese.nome}
@@ -276,10 +278,19 @@ function SalaContent() {
       <div className="section-label" style={{ fontSize: '15px' }}>Il tuo oroscopo settimanale</div>
       <div className="accordion">
         <Accordion title="Leggi l'oroscopo della settimana" bare defaultOpen={true}>
+          {/* MODIFICA 3: Mostriamo date e stelle */}
           {loadingOroscopo ? (
             <p style={{ fontSize: '14px', color: 'var(--text-dim)', fontStyle: 'italic' }}>Sto interrogando le stelle... (potrebbe volerci mezzo minuto)</p>
-          ) : oroscopo ? (
-            <p style={{ fontSize: '15px', lineHeight: '1.7', whiteSpace: 'pre-wrap' }}>{oroscopo}</p>
+          ) : oroscopoData ? (
+            <div>
+              <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                Dal {oroscopoData.data_inizio} al {oroscopoData.data_fine}
+              </p>
+              <div style={{ fontSize: '20px', color: '#F5A623', marginBottom: '15px', letterSpacing: '3px' }}>
+                {renderStelle(oroscopoData.stelle)}
+              </div>
+              <p style={{ fontSize: '15px', lineHeight: '1.7', whiteSpace: 'pre-wrap' }}>{oroscopoData.oroscopo}</p>
+            </div>
           ) : (
             <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Nessun oroscopo disponibile in questo momento. Riprova più tardi.</p>
           )}
