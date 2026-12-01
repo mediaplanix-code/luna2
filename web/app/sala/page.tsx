@@ -41,6 +41,12 @@ function formatGrado(lon: number): string {
   return `${g}°${String(m).padStart(2, '0')}'`;
 }
 
+// FUNZIONE PER RENDERE LE STELLE VISIVE
+function renderStelle(num: number) {
+  if (num === undefined || num === null) return '';
+  return '★'.repeat(num) + '☆'.repeat(5 - num);
+}
+
 function distanzaTempo(dataEvento: string): string {
   try {
     const adesso = new Date();
@@ -204,6 +210,9 @@ function SalaContent() {
   const compatibili = COMPATIBILI[soleSegno] || [];
   const transitiList = (data.transits?.aspects_to_natal || []).slice(0, 5);
   const segnali = (data.segnali || []).slice(0, 3);
+  
+  // ESTRAIAMO LE STELLE DAL BACKEND
+  const stelle = data.stelle || { mese: { nome: '...', stelle: 0 }, amore: 0, lavoro: 0, salute: 0, crescita: 0 };
 
   return (
     <div className="canvas">
@@ -216,6 +225,16 @@ function SalaContent() {
       <div style={{ textAlign: 'center', margin: '20px 0' }}>
         <h1 style={{ fontSize: '26px', marginBottom: '4px' }}>Ciao {nome}.</h1>
         <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Ecco il tuo cielo oggi.</p>
+      </div>
+
+      {/* BOX STELLE DEL MESE */}
+      <div style={{ textAlign: 'center', marginBottom: '20px', background: 'rgba(245,166,35,0.08)', padding: '15px', borderRadius: '10px', border: '1px solid rgba(245,166,35,0.2)' }}>
+        <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+          Energia di {stelle.mese.nome}
+        </p>
+        <div style={{ fontSize: '26px', color: '#F5A623', letterSpacing: '5px' }}>
+          {renderStelle(stelle.mese.stelle)}
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '10px' }}>
@@ -348,19 +367,19 @@ function SalaContent() {
 
       <div className="section-label" style={{ fontSize: '15px' }}>Esplora i tuoi settori</div>
       <div className="accordion">
-        <Accordion title="❤️ Amore e Relazioni" bare>
+        <Accordion title={<span>❤️ Amore e Relazioni <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.amore)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.amore || '...')}</p>
           <AzioniTecniche argomento="tema_amore" testo="Approfondisci" />
         </Accordion>
-        <Accordion title="💼 Carriera e Finanze" bare>
+        <Accordion title={<span>💼 Carriera e Finanze <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.lavoro)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.lavoro || '...')}</p>
           <AzioniTecniche argomento="tema_lavoro" testo="Approfondisci" />
         </Accordion>
-        <Accordion title="🌿 Salute e Benessere" bare>
+        <Accordion title={<span>🌿 Salute e Benessere <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.salute)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.salute || '...')}</p>
           <AzioniTecniche argomento="tema_salute" testo="Approfondisci" />
         </Accordion>
-        <Accordion title="🌱 Crescita Personale" bare>
+        <Accordion title={<span>🌱 Crescita Personale <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.crescita)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.crescita || '...')}</p>
           <AzioniTecniche argomento="tema_crescita" testo="Approfondisci" />
         </Accordion>
