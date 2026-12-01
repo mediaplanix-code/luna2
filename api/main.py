@@ -635,7 +635,7 @@ async def get_sala(token: str):
         "lavoro": calcola_stelle_settore("Lavoro e carriera", transiti_lenti, transiti_veloci),
         "salute": calcola_stelle_settore("Salute e benessere", transiti_lenti, transiti_veloci),
         "crescita": calcola_stelle_settore("Crescita personale", transiti_lenti, transiti_veloci),
-        "previsioni": calcola_stelle_transiti(transiti_lenti),
+        "previsioni": calcola_stelle_transiti(transiti_lenti), # <-- AGGIUNTO
     }
 
     transits_data = {"transits": {}, "aspects_to_natal": []}
