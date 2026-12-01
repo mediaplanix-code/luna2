@@ -129,7 +129,7 @@ function ChatContent() {
     <div className="canvas">
       <div className="topbar">
         <Link href={backLink} className="back">{backText}</Link>
-        <div className="brand">✦ Luna Astrologica</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>
