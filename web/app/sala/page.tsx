@@ -41,7 +41,6 @@ function formatGrado(lon: number): string {
   return `${g}°${String(m).padStart(2, '0')}'`;
 }
 
-// FUNZIONE PER RENDERE LE STELLE VISIVE
 function renderStelle(num: number) {
   if (num === undefined || num === null) return '';
   return '★'.repeat(num) + '☆'.repeat(5 - num);
@@ -211,8 +210,7 @@ function SalaContent() {
   const transitiList = (data.transits?.aspects_to_natal || []).slice(0, 5);
   const segnali = (data.segnali || []).slice(0, 3);
   
-  // ESTRAIAMO LE STELLE DAL BACKEND
-  const stelle = data.stelle || { mese: { nome: '...', stelle: 0 }, amore: 0, lavoro: 0, salute: 0, crescita: 0 };
+  const stelle = data.stelle || { mese: { nome: '...', stelle: 0 }, amore: 0, lavoro: 0, salute: 0, crescita: 0, previsioni: 0 };
 
   return (
     <div className="canvas">
@@ -224,15 +222,15 @@ function SalaContent() {
 
       <div style={{ textAlign: 'center', margin: '20px 0' }}>
         <h1 style={{ fontSize: '26px', marginBottom: '4px' }}>Ciao {nome}.</h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Ecco il tuo cielo oggi.</p>
+        <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Ecco il tuo cielo.</p>
       </div>
 
-      {/* BOX STELLE DEL MESE */}
-      <div style={{ textAlign: 'center', marginBottom: '20px', background: 'rgba(245,166,35,0.08)', padding: '15px', borderRadius: '10px', border: '1px solid rgba(245,166,35,0.2)' }}>
+      {/* STELLE DEL MESE (Senza box, più pulito) */}
+      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
         <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-          Energia di {stelle.mese.nome}
+          Le tue stelle di {stelle.mese.nome}
         </p>
-        <div style={{ fontSize: '26px', color: '#F5A623', letterSpacing: '5px' }}>
+        <div style={{ fontSize: '28px', color: '#F5A623', letterSpacing: '6px' }}>
           {renderStelle(stelle.mese.stelle)}
         </div>
       </div>
@@ -383,7 +381,7 @@ function SalaContent() {
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.crescita || '...')}</p>
           <AzioniTecniche argomento="tema_crescita" testo="Approfondisci" />
         </Accordion>
-        <Accordion title="🔮 Previsioni Annuali" bare>
+        <Accordion title={<span>🔮 Previsioni Annuali <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.previsioni)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.previsioni || '...')}</p>
           <AzioniTecniche argomento="tema_previsioni" testo="Approfondisci" />
         </Accordion>
