@@ -727,15 +727,51 @@ async def get_report(token: str):
 
 @app.get("/oroscopo/{token}")
 async def get_oroscopo(token: str):
+    # Importiamo le funzioni necessarie per il calcolo delle stelle
+    from transiti import calcola_transiti_veloci, calcola_transiti_lenti, calcola_stelle_transiti
+    from datetime import datetime, timedelta
+
     sb = create_client(SUPABASE_URL, SUPABASE_KEY)
     res = sb.table("profiles").select("*").eq("access_token", token).execute()
     if not res.data: raise HTTPException(status_code=404, detail="Profilo non trovato")
     profile = res.data[0]
     
-    if profile.get("ultimo_oroscopo_testo"):
-        return {"oroscopo": profile["ultimo_oroscopo_testo"], "nome": profile.get("nome")}
+    # 1. Calcolo delle date della settimana
+    adesso = datetime.now()
+    data_inizio = adesso.strftime("%d/%m")
+    data_fine = (adesso + timedelta(days=6)).strftime("%d/%m")
     
+    # 2. Calcolo delle stelle per la settimana
     tema = calcola_tema_completo(str(profile["birth_date"]), str(profile["birth_time"])[:5], float(profile["birth_lat"]), float(profile["birth_lon"]), 1.0)
+    
+    oggi_str = adesso.strftime("%Y-%m-%d")
+    fine_str = (adesso + timedelta(days=7)).strftime("%Y-%m-%d")
+    
+    transiti_veloci = calcola_transiti_veloci(
+        data_inizio=oggi_str, planets=tema["planets"], houses=tema["houses"],
+        ascendant=tema["ascendant"], mc=tema["mc"],
+        planets_in_houses=tema["planets_in_houses"], giorni_finestra=7,
+    )
+    transiti_lenti = calcola_transiti_lenti(
+        data_inizio=oggi_str, planets=tema["planets"], houses=tema["houses"],
+        ascendant=tema["ascendant"], mc=tema["mc"],
+        planets_in_houses=tema["planets_in_houses"], mesi_finestra=1,
+    )
+    
+    transiti_settimana = transiti_veloci + transiti_lenti
+    stelle_num = calcola_stelle_transiti(transiti_settimana)
+
+    # Se c'è già un oroscopo salvato, lo restituiamo con le nuove date e stelle
+    if profile.get("ultimo_oroscopo_testo"):
+        return {
+            "oroscopo": profile["ultimo_oroscopo_testo"], 
+            "nome": profile.get("nome"),
+            "data_inizio": data_inizio,
+            "data_fine": data_fine,
+            "stelle": stelle_num
+        }
+    
+    # Altrimenti lo generiamo
     report = genera_report_interno(profile, tema, sb)
     oroscopo = await genera_oroscopo_settimanale(report)
     
@@ -744,7 +780,13 @@ async def get_oroscopo(token: str):
     
     sb.table("profiles").update({"ultimo_oroscopo_testo": oroscopo}).eq("id", profile["id"]).execute()
     
-    return {"oroscopo": oroscopo, "nome": profile.get("nome")}
+    return {
+        "oroscopo": oroscopo, 
+        "nome": profile.get("nome"),
+        "data_inizio": data_inizio,
+        "data_fine": data_fine,
+        "stelle": stelle_num
+    }
 
 @app.get("/analisi-alert/{token}")
 async def analisi_alert(token: str):
