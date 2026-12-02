@@ -961,7 +961,7 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
             # Chiediamo a Google un token temporaneo (usa-e-getta) 
             # Nota: l'endpoint corretto per AI Studio è v1alpha/auth_tokens
             response = await client.post(
-                f"https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key={api_key}",
+                f"https://generativelanguage.googleapis.com/v1beta/auth_tokens?key={api_key}",
                 headers={"Content-Type": "application/json"},
                 json={
                     "uses": 1,  # Il token si brucia dopo 1 connessione
