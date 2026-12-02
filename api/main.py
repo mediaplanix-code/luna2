@@ -934,8 +934,6 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
         copione = "Sei tuFelia, consulente astrologica italiana. Parla in modo caldo e professionale."
 
     nome_cliente = profile.get("nome", "cliente")
-
- # AGGIUNTA: Data di oggi per dare la percezione del tempo
     oggi_str = datetime.now().strftime('%d/%m/%Y')
     
     instructions = (
@@ -957,13 +955,41 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
         "CONTESTO E MATERIALE ASTROLOGICO DEL CLIENTE (Usalo solo per rispondere, NON leggerlo ad alta voce):\n" + str(copione)
     )
 
-    # Restituisce il prompt, la chiave API e il modello da usare
+    # --- CREAZIONE EPHEMERAL TOKEN (Sicurezza) ---
+    try:
+        async with httpx.AsyncClient() as client:
+            # Chiediamo a Google un token temporaneo (usa-e-getta) 
+            # Nota: l'endpoint corretto per AI Studio è v1alpha/auth_tokens
+            response = await client.post(
+                f"https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key={api_key}",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "uses": 1,  # Il token si brucia dopo 1 connessione
+                    "expireTime": (datetime.utcnow() + timedelta(minutes=5)).isoformat() + "Z"
+                }
+            )
+            
+            if response.status_code != 200:
+                print(f"=== ERRORE GENERAZIONE TOKEN: {response.status_code} - {response.text} ===")
+                raise HTTPException(status_code=500, detail="Impossibile generare il token di sicurezza per la voce.")
+                
+            data = response.json()
+            # Il token effimero è dentro 'name' (es. "auth_tokens/12345...")
+            ephemeral_token = data.get("name")
+            
+            if not ephemeral_token:
+                raise HTTPException(status_code=500, detail="Risposta non valida da Google.")
+
+    except Exception as e:
+        print(f"=== ECCEZIONE TOKEN: {e} ===")
+        raise HTTPException(status_code=500, detail="Errore di connessione con il servizio vocale.")
+
+    # Restituisce il prompt, il TOKEN TEMPORANEO e il modello da usare
     return {
         "prompt": instructions,
-        "api_key": api_key,
+        "api_key": ephemeral_token, # <--- Passiamo il token temporaneo, non la chiave vera!
         "model": "gemini-3.8-live"
     }
-
 # =========================================================
 # ALTRI ENDPOINT (transits, telegram, cron)
 # =========================================================
