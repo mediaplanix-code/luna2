@@ -1027,20 +1027,20 @@ async def telegram_webhook(request: Request):
     if text.startswith("/start"):
         parts = text.split(maxsplit=1)
         if len(parts) < 2:
-            await send_telegram(chat_id, "Ciao! Per attivare il tuo oroscopo, apri il link dal sito Luna2.")
+            await send_telegram(chat_id, "Ciao! Per attivare il tuo oroscopo, apri il link dal sito TUFELIA.")
             return {"ok": True}
         token = parts[1].strip()
         sb = create_client(SUPABASE_URL, SUPABASE_KEY)
         res = sb.table("profiles").select("*").eq("access_token", token).execute()
         if not res.data:
-            await send_telegram(chat_id, "Non ho trovato il tuo profilo. Rifai l'iscrizione.")
+            await send_telegram(chat_id, "Non ho trovato il tuo profilo. Rifai l'iscrizione dal sito.")
             return {"ok": True}
         
         prof = res.data[0]
         nome = prof["nome"]
         sb.table("profiles").update({"telegram_id": str(chat_id)}).eq("access_token", token).execute()
         
-        await send_telegram(chat_id, f"Ciao <b>{nome}</b>, sono tuFelia. \n\nIl tuo cielo è ora collegato a me. Da oggi, ogni settimana, riceverai qui il tuo oroscopo personale, scritto solo per te, basato sul tuo tema natale.\n\nNon previsioni uguali per tutti, ma le stelle che parlano al singolare.\n\nA presto,\ntuFelia\n\n🌐 <a href='{SITE_URL}/sala?token={token}'>La tua Sala</a>")
+        await send_telegram(chat_id, f"Ciao <b>{nome}</b>, sono TUFELIA. \n\nIl tuo cielo è ora collegato a me. Da oggi, ogni settimana, riceverai qui il tuo oroscopo personale, scritto solo per te, basato sul tuo tema natale.\n\nNon previsioni uguali per tutti, ma le stelle che parlano al singolare.\n\nA presto,\nTUFELIA\n\n🌐 <a href='{SITE_URL}/sala?token={token}'>La tua Sala</a>")
         await asyncio.sleep(2)
         
         try:
