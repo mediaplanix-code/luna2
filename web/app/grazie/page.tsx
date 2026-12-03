@@ -28,7 +28,6 @@ function GrazieContent() {
   useEffect(() => {
     if (!token) return;
 
-    // Qui confermiamo il pagamento (diamo i 15 minuti di "credito" al profilo)
     fetch(`${API_URL}/conferma-pagamento/${token}`, { method: 'POST' })
       .then(r => r.json())
       .then(d => {
@@ -45,26 +44,16 @@ function GrazieContent() {
       });
   }, [token]);
 
-  // Funzione che fa partire il timer e porta l'utente dove vuole andare
   const iniziaUso = (destinazione: string) => {
-    if (!token) return;
-    
-    // Chiamiamo un nuovo endpoint che fa partire il timer a questo preciso istante
-    fetch(`${API_URL}/inizia-accesso/${token}`, { method: 'POST' })
-      .then(() => {
-        router.push(destinazione);
-      })
-      .catch(() => {
-        // Se per qualche motivo la chiamata fallisce, navighiamo lo stesso
-        router.push(destinazione);
-      });
+    // Semplice navigazione, il timer parte quando usa effettivamente il servizio (chat o voce)
+    router.push(destinazione);
   };
 
   if (stato === 'loading') {
     return (
       <div className="canvas">
         <div className="topbar">
-          <div className="brand">✦ tuFELIA</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>
           Sto attivando il tuo accesso...
@@ -77,7 +66,7 @@ function GrazieContent() {
     return (
       <div className="canvas">
         <div className="topbar">
-          <div className="brand">✦ tuFELIA</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <div style={{ textAlign: 'center', marginTop: '40px', padding: '0 20px' }}>
           <p style={{ fontSize: '15px', color: '#EF476F', marginBottom: '20px' }}>{messaggio}</p>
@@ -92,7 +81,7 @@ function GrazieContent() {
   return (
     <div className="canvas">
       <div className="topbar">
-        <div className="brand">✦ tuFELIA</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <div style={{ textAlign: 'center', marginTop: '40px', marginBottom: '30px' }}>
@@ -131,14 +120,14 @@ function GrazieContent() {
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '15px', padding: '16px', background: 'transparent', border: '1px solid #F5A623', color: '#F5A623', cursor: 'pointer' }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-          Parla con Luna
+          Parla con TUFELIA
         </button>
       </div>
 
       <div className="footer" style={{ marginTop: '40px' }}>
         <Link href="/privacy">Privacy</Link>·
         <Link href="/disclaimer">Disclaimer</Link>·
-        <Link href="/faq">?</Link>
+        <Link href="/faq">FAQ</Link>
       </div>
     </div>
   );
@@ -149,7 +138,7 @@ export default function GraziePage() {
     <Suspense fallback={
       <div className="canvas">
         <div className="topbar">
-          <div className="brand">✦ tuFELIA</div>
+          <div className="brand">✦ TUFELIA</div>
         </div>
         <p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>
           Caricamento...
