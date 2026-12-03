@@ -24,7 +24,6 @@ function GrazieLibroContent() {
   useEffect(() => {
     if (!token) return;
 
-    // Chiama il backend per mettere in coda il libro
     fetch(`${API_URL}/acquista-libro/${token}`, { method: 'POST' })
       .then(r => r.json())
       .then(d => {
@@ -35,13 +34,13 @@ function GrazieLibroContent() {
   }, [token]);
 
   if (stato === 'loading') {
-    return <div className="canvas"><div className="topbar"><div className="brand">✦ Luna Astrologica</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Sto preparando il tuo libro...</p></div>;
+    return <div className="canvas"><div className="topbar"><div className="brand">✦ TUFELIA</div></div><p style={{ textAlign: 'center', marginTop: '40px', color: 'var(--text-dim)' }}>Sto preparando il tuo libro...</p></div>;
   }
 
   if (stato === 'errore') {
     return (
       <div className="canvas">
-        <div className="topbar"><div className="brand">✦ Luna Astrologica</div></div>
+        <div className="topbar"><div className="brand">✦ TUFELIA</div></div>
         <div style={{ textAlign: 'center', marginTop: '40px', padding: '0 20px' }}>
           <p style={{ fontSize: '15px', color: '#EF476F', marginBottom: '20px' }}>Pagamento ricevuto, ma c'è stato un problema con la coda del libro. Contatta l'assistenza.</p>
           <Link href="/sala" className="cta" style={{ display: 'inline-block', fontSize: '14px', padding: '12px 24px' }}>Torna alla Sala</Link>
@@ -52,7 +51,7 @@ function GrazieLibroContent() {
 
   return (
     <div className="canvas">
-      <div className="topbar"><div className="brand">✦ Luna Astrologica</div></div>
+      <div className="topbar"><div className="brand">✦ TUFELIA</div></div>
 
       <div style={{ textAlign: 'center', marginTop: '40px', marginBottom: '30px' }}>
         <div style={{ fontSize: '56px', marginBottom: '16px' }}>📖</div>
