@@ -900,7 +900,7 @@ async def get_copione_voce(token: str, focus: str = None):
 # =========================================================
 
 @app.post("/voce/sessione/{token}")
-async def crea_sessione_voce(token: str, focus: str = "generico"):
+async def crea_sessione_voce(token: str, focus: str = "generico", payload: dict = Body(None)):
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise HTTPException(status_code=503, detail="Voce non configurata: manca GEMINI_API_KEY sul server.")
@@ -913,7 +913,7 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
     if int(profile.get("credito_secondi") or 0) < 30:
         raise HTTPException(status_code=402, detail="Credito insufficiente per avviare la voce.")
 
-    # Generazione del copione astrologico (logica esistente)
+    # Generazione del copione astrologico
     if focus.startswith("compatibilita"):
         dati_comp = profile.get("ultima_compatibilita")
         if not dati_comp:
@@ -930,19 +930,23 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
         copione = await genera_copione_voce(report)
 
     if not copione:
-        print("=== ATTENZIONE: Copione vuoto, uso testo di fallback per non bloccare la voce ===")
-        copione = "Sei tuFelia, consulente astrologica italiana. Parla in modo caldo e professionale."
+        copione = "Sei TUFELIA, consulente astrologica italiana. Parla in modo caldo e professionale."
+
+    # Recuperiamo il contesto inviato dal frontend (es. il testo del sogno o dell'analisi)
+    contesto_letto = ""
+    if payload and "context" in payload:
+        contesto_letto = payload["context"]
 
     nome_cliente = profile.get("nome", "cliente")
     oggi_str = datetime.now().strftime('%d/%m/%Y')
     
     instructions = (
-        "Sei tuFelia, consulente astrologica italiana. Parla sempre in italiano naturale, "
+        "Sei TUFELIA, consulente astrologica italiana. Parla sempre in italiano naturale, "
         "con voce femminile calda, spontanea e rassicurante.\n\n"
         f"DATA ODIERNA: {oggi_str}. Tienine conto per capire cosa è 'immediato' e cosa è 'futuro'.\n\n"
         "REGOLA TASSATIVA DI APERTURA:\n"
         f"Quando la conversazione inizia, o se ti viene chiesto di presentarti, devi dire ESATTAMENTE e SOLO questa frase:\n"
-        f"'Ciao {nome_cliente}, sono tuFelia. Di cosa parliamo oggi?'\n"
+        f"'Ciao {nome_cliente}, sono TUFELIA. Di cosa parliamo oggi?'\n"
         "Non aggiungere nessun'altra parola. Non recitare il contesto. Non fare un monologo. Dopo questa frase, fermati e ascolta la risposta dell'utente.\n\n"
         "REGOLE SUCCESSIVE:\n"
         "- Dopo il saluto iniziale, rispondi alle domande dell'utente basandoti sul contesto qui sotto.\n"
@@ -955,16 +959,18 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
         "CONTESTO E MATERIALE ASTROLOGICO DEL CLIENTE (Usalo solo per rispondere, NON leggerlo ad alta voce):\n" + str(copione)
     )
 
-    # --- CREAZIONE EPHEMERAL TOKEN (Sicurezza) ---
+    # Aggiungiamo il testo specifico che il cliente stava leggendo
+    if contesto_letto:
+        instructions += f"\n\nATTENZIONE - CONTESTO PRECEDENTE:\nIl cliente ha appena letto questo testo nella sua Sala: '{contesto_letto}'.\nSe il cliente ti chiede 'cosa intendevi?' o fa riferimento a questo testo, riprendi il discorso da qui in modo naturale."
+
+    # --- CREAZIONE EPHEMERAL TOKEN ---
     try:
         async with httpx.AsyncClient() as client:
-            # Chiediamo a Google un token temporaneo (usa-e-getta) 
-            # Nota: l'endpoint corretto per AI Studio è v1alpha/auth_tokens
             response = await client.post(
                 f"https://generativelanguage.googleapis.com/v1beta/auth_tokens?key={api_key}",
                 headers={"Content-Type": "application/json"},
                 json={
-                    "uses": 1,  # Il token si brucia dopo 1 connessione
+                    "uses": 1,
                     "expireTime": (datetime.utcnow() + timedelta(minutes=5)).isoformat() + "Z"
                 }
             )
@@ -974,7 +980,6 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
                 raise HTTPException(status_code=500, detail="Impossibile generare il token di sicurezza per la voce.")
                 
             data = response.json()
-            # Il token effimero è dentro 'name' (es. "auth_tokens/12345...")
             ephemeral_token = data.get("name")
             
             if not ephemeral_token:
@@ -984,10 +989,9 @@ async def crea_sessione_voce(token: str, focus: str = "generico"):
         print(f"=== ECCEZIONE TOKEN: {e} ===")
         raise HTTPException(status_code=500, detail="Errore di connessione con il servizio vocale.")
 
-    # Restituisce il prompt, il TOKEN TEMPORANEO e il modello da usare
     return {
         "prompt": instructions,
-        "api_key": ephemeral_token, # <--- Passiamo il token temporaneo, non la chiave vera!
+        "api_key": ephemeral_token,
         "model": "gemini-3.8-live"
     }
 # =========================================================
