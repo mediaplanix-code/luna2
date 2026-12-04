@@ -1500,7 +1500,7 @@ async def acquista_libro(token: str, background_tasks: BackgroundTasks):
         print(f"=== ERRORE acquista libro: {e} ===")
         raise HTTPException(status_code=500, detail=str(e))
 
-async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file: str):
+async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file: str, anno_libro: int):
     """Invia l'email con il libro in allegato."""
     import base64
     api_key = os.getenv("RESEND_API_KEY")
@@ -1519,13 +1519,13 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file
     
     html_content = f"""
     <div style="font-family: Georgia, serif; max-width: 100%; width: 100%; background-color: #fcfbf7; padding: 20px; box-sizing: border-box; color: #1a1a1a;">
-        <h1 style="color: #0d1321; text-align: center; font-size: 22px; margin-bottom: 5px;">Il Tuo Cielo 2027</h1>
+        <h1 style="color: #0d1321; text-align: center; font-size: 22px; margin-bottom: 5px;">Il Tuo Cielo {anno_libro}</h1>
         <h2 style="color: #b89752; text-align: center; font-size: 16px; margin-top: 0;">La tua mappa astrologica personale</h2>
         
         <p style="font-size: 14px; line-height: 1.6;">Ciao <strong>{nome_cliente}</strong>,</p>
         
         <p style="font-size: 14px; line-height: 1.6;">
-            Il tuo libro astrologico personale è pronto. Abbiamo analizzato il tuo tema natale e i transiti del 2027 per creare un volume unico, dedicato solo a te.
+            Il tuo libro astrologico personale è pronto. Abbiamo analizzato il tuo tema natale e i transiti del {anno_libro} per creare un volume unico, dedicato solo a te.
         </p>
         
         <p style="font-size: 14px; line-height: 1.6; margin-top: 30px; text-align: center;">
@@ -1543,11 +1543,11 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file
     payload = {
         "from": "tuFelia <noreply@tufelia.com>",
         "to": [email_cliente],
-        "subject": f"Il tuo libro 'Il Tuo Cielo 2027' è pronto, {nome_cliente}!",
+        "subject": f"Il tuo libro 'Il Tuo Cielo {anno_libro}' è pronto, {nome_cliente}!",
         "html": html_content,
         "attachments": [
             {
-                "filename": "Il_Tuo_Cielo_2027.pdf",
+                "filename": f"Il_Tuo_Cielo_{anno_libro}.pdf",
                 "content": file_base64
             }
         ]
@@ -1569,14 +1569,6 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file
     except Exception as e:
         print(f"=== ERRORE INVIO EMAIL: {e} ===")
         return False
-
-async def send_telegram(chat_id, text):
-    if not TELEGRAM_API: return
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            await client.post(f"{TELEGRAM_API}/sendMessage", json={"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
-    except Exception as e:
-        print(f"Errore Telegram: {e}")
 
 @app.post("/cancella-account/{token}")
 async def cancella_account(token: str):
