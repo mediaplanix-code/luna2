@@ -119,7 +119,7 @@ SEGNI_MESI = {
 def render_stelle(num: int) -> str:
     return "★" * num + "☆" * (5 - num)
 
-async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori: dict) -> str:
+async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori: dict, anno_libro: int) -> str:
     nome = profile.get("nome", "Cliente")
     segno_sole = tema.get("planets", {}).get("Sole", {}).get("segno", "")
     segno_luna = tema.get("planets", {}).get("Luna", {}).get("segno", "")
@@ -169,7 +169,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
                 sign_breve = "Energia in trasformazione."
             tab_transiti += f"<tr><td>{t.get('pianeta_transito')}</td><td>{t.get('aspetto')}</td><td>{t.get('punto_natale')}</td><td>{sign_breve}</td></tr>"
     else:
-        tab_transiti += "<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il 2027.</td></tr>"
+        tab_transiti += f"<tr><td colspan='4' style='text-align: center;'>Nessun transito rilevante per il {anno_libro}.</td></tr>"
     tab_transiti += "</table>"
 
     sole_txt = await _chiama_ai_con_retry(f"Scrivi 100 parole sull'identità di {nome} con Sole in {segno_sole}. Non includere il conteggio delle parole nel testo.", max_tokens=300) or "Il tuo Sole brilla."
@@ -207,11 +207,11 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     stelle_anno = calcola_stelle_transiti(transiti_lenti)
     stelle_anno_html = f"<div style='text-align: center; margin-bottom: 20px; font-size: 20pt; color: #b89752;'>{render_stelle(stelle_anno)}</div>"
     
-    prompt_resoconto = f"Scrivi un resoconto annuale per il 2027 per {nome} (Sole in {segno_sole}). Massimo 300 parole. Tono: ispirazionale. Lascia un senso di apertura."
+    prompt_resoconto = f"Scrivi un resoconto annuale per il {anno_libro} per {nome} (Sole in {segno_sole}). Massimo 300 parole. Tono: ispirazionale. Lascia un senso di apertura."
     resoconto = await _chiama_ai_con_retry(prompt_resoconto, max_tokens=600, min_len=100)
     
     if not resoconto:
-        resoconto = f"Caro {nome}, il 2027 si prospetta come un anno di profonda evoluzione. Le stelle ti invitano a guardare dentro te stesso e a coltivare i tuoi talenti nascosti. È il momento di lasciare andare ciò che non ti serve più e di abbracciare le nuove opportunità che l'universo ha in serbo per te. Con il tuo Sole in {segno_sole}, la tua sensibilità sarà la tua guida."
+        resoconto = f"Caro {nome}, il {anno_libro} si prospetta come un anno di profonda evoluzione. Le stelle ti invitano a guardare dentro te stesso e a coltivare i tuoi talenti nascosti. È il momento di lasciare andare ciò che non ti serve più e di abbracciare le nuove opportunità che l'universo ha in serbo per te. Con il tuo Sole in {segno_sole}, la tua sensibilità sarà la tua guida."
     
     resoconto = formatta_paragrafo(resoconto)
     if resoconto:
@@ -224,7 +224,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_mese = calcola_stelle_mese(mese, transiti_lenti, transiti_veloci)
         stelline_html = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_mese)}</span>"
         
-        prompt_mese = f"Scrivi un testo di circa 200 parole per il mese di {mese} 2027 per {nome} (Sole in {segno_sole}). Parla dell'energia del mese. Per renderlo utile, inserisci un esempio concreto su come questa energia potrebbe manifestarsi (es. 'potresti sentirti spinto a...' oppure 'un possibile scenario è...'), senza dare nulla per certo."
+        prompt_mese = f"Scrivi un testo di circa 200 parole per il mese di {mese} {anno_libro} per {nome} (Sole in {segno_sole}). Parla dell'energia del mese. Per renderlo utile, inserisci un esempio concreto su come questa energia potrebbe manifestarsi (es. 'potresti sentirti spinto a...' oppure 'un possibile scenario è...'), senza dare nulla per certo."
         testo_mese = await _chiama_ai_con_retry(prompt_mese, max_tokens=600, min_len=100) or f"Il mese di {mese} porta nuove energie e ti invita a riflettere sui tuoi obiettivi."
         
         testo_mese = formatta_paragrafo(testo_mese)
@@ -241,7 +241,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         </div>
         """
         
-        capitoli_mesi += f"<div class='capitolo'><h2>{mese} 2027</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
+        capitoli_mesi += f"<div class='capitolo'><h2>{mese} {anno_libro}</h2>{stelle_box}<p>{testo_mese}</p>{decorazione_mese}</div>"
 
     settori_html = ""
     ambiti = [
@@ -255,7 +255,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
         stelle_ambito = calcola_stelle_settore(settore_key, transiti_lenti, transiti_veloci)
         stelline_ambito = f"<span style='color: #b89752; font-size: 14pt;'>{render_stelle(stelle_ambito)}</span>"
         
-        prompt_ambito = f"Scrivi un capitolo di circa 250 parole sull'ambito '{titolo}' per {nome} nel 2027. Contesto: {contesto}. Tono: empatico. Inserisci un possibile scenario o esempio pratico su come questa energia potrebbe manifestarsi nella sua vita, lasciando intendere che ci sono più sfaccettature da esplorare."
+        prompt_ambito = f"Scrivi un capitolo di circa 250 parole sull'ambito '{titolo}' per {nome} nel {anno_libro}. Contesto: {contesto}. Tono: empatico. Inserisci un possibile scenario o esempio pratico su come questa energia potrebbe manifestarsi nella sua vita, lasciando intendere che ci sono più sfaccettature da esplorare."
         testo_ambito = await _chiama_ai_con_retry(prompt_ambito, max_tokens=700, min_len=150)
         
         if not testo_ambito:
@@ -268,6 +268,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     with open(template_path, "r", encoding="utf-8") as f:
         html_content = f.read()
     html_content = html_content.replace("{{NOME_CLIENTE}}", nome)
+    html_content = html_content.replace("{{ANNO_LIBRO}}", str(anno_libro))
     
     dedica_html = f"""
     <div class="capitolo">
@@ -307,7 +308,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     </div>
     
     <div class="capitolo">
-        <h2>I Transiti del 2027</h2>
+        <h2>I Transiti del {anno_libro}</h2>
         {tab_transiti}
     </div>
     
@@ -326,7 +327,7 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     </div>
     
     <div class="capitolo">
-        <h2>Resoconto Annuale 2027</h2>
+        <h2>Resoconto Annuale {anno_libro}</h2>
         {stelle_anno_html}
         <p>{resoconto}</p>
     </div>
@@ -337,10 +338,9 @@ async def genera_libro_completo(profile: dict, report: dict, tema: dict, settori
     """
     
     html_content = html_content.replace('<div id="contenuto"></div>', f'<div id="contenuto">{corpo_libro}</div>')
-    html_content = html_content.replace('</body>', '<div style="text-align:center; font-size:9pt; color:#aaa; position:fixed; bottom:0; width:100%;">© TUFELIA.com — Marchio Registrato | www.tufelia.com</div></body>')
+    html_content = html_content.replace('</body>', f'<div style="text-align:center; font-size:9pt; color:#aaa; position:fixed; bottom:0; width:100%;">© TUFELIA.com — Marchio Registrato | www.tufelia.com</div></body>')
     
-    # RESTITUIAMO IL PERCORSO DEL FILE TEMPORANEO
-    nome_file = f"libro_{profile['id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}.pdf"
+    nome_file = f"libro_{profile['id']}_{anno_libro}_{datetime.now().strftime('%Y%m%d%H%M%S')}.pdf"
     percorso_temp = os.path.join("/tmp", nome_file)
     HTML(string=html_content).write_pdf(percorso_temp)
     
