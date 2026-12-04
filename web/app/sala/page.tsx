@@ -93,6 +93,13 @@ function SalaContent() {
   const [oroscopoData, setOroscopoData] = useState<any>(null);
   const [loadingOroscopo, setLoadingOroscopo] = useState(false);
 
+  // LOGICA STAGIONALE DEL LIBRO
+  const now = new Date();
+  const currentMonth = now.getMonth(); // 0 = Gen, 10 = Nov, 11 = Dic
+  const currentYear = now.getFullYear();
+  const isBookSeason = [10, 11, 0].includes(currentMonth); // Nov, Dic, Gen
+  const bookYear = currentMonth === 0 ? currentYear : currentYear + 1;
+
   useEffect(() => {
     const tokenDaUrl = searchParams.get('token');
     if (tokenDaUrl) {
@@ -409,7 +416,8 @@ function SalaContent() {
         </Accordion>
       </div>
 
-      {!haCompratoLibro && (
+      {/* TASTO LIBRO: VISIBILE SOLO DA NOVEMBRE A GENNAIO */}
+      {!haCompratoLibro && isBookSeason && (
         <div style={{ marginTop: '30px' }}>
           <Link 
             href="/libro" 
@@ -417,7 +425,7 @@ function SalaContent() {
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', fontSize: '15px', padding: '14px', background: 'transparent', border: '1px solid #F5A623', color: '#F5A623', textDecoration: 'none' }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Acquista il tuo libro 2027
+            Acquista il tuo libro {bookYear}
           </Link>
         </div>
       )}
