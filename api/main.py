@@ -1376,6 +1376,10 @@ async def cron_genera_libri(request: Request):
         if request.headers.get("x-cron-secret", "") != CRON_SECRET: raise HTTPException(status_code=403, detail="Non autorizzato.")
         if not SUPABASE_URL or not SUPABASE_KEY: raise HTTPException(status_code=500, detail="Supabase non configurato.")
 
+        # Calcolo dinamico dell'anno (Nov/Dic -> anno prossimo, Gen -> anno corrente)
+        ora = datetime.now()
+        anno_libro = ora.year if ora.month == 1 else ora.year + 1
+
         sb = create_client(SUPABASE_URL, SUPABASE_KEY)
         
         res = sb.table("libri_in_coda").select("*").eq("stato", "in_attesa").limit(1).execute()
@@ -1403,14 +1407,16 @@ async def cron_genera_libri(request: Request):
         settori = await genera_settori_tema(report)
 
         from libro import genera_libro_completo
-        percorso_file = await genera_libro_completo(profile, report, tema, settori)
+        # Passiamo l'anno dinamico
+        percorso_file = await genera_libro_completo(profile, report, tema, settori, anno_libro)
 
         # INVIO EMAIL AL CLIENTE
         email_cliente = profile.get("email")
         nome_cliente = profile.get("nome", "Cliente")
         
         if email_cliente:
-            await invia_email_libro(email_cliente, nome_cliente, percorso_file)
+            # Passiamo l'anno dinamico
+            await invia_email_libro(email_cliente, nome_cliente, percorso_file, anno_libro)
         else:
             print(f"=== NESSUN EMAIL PER IL PROFILO {profile_id} ===")
 
@@ -1424,7 +1430,7 @@ async def cron_genera_libri(request: Request):
             "url_pdf": "inviato_via_email" # Segnaposto, non c'è più un URL
         }).eq("id", libro_da_generare["id"]).execute()
 
-        return {"status": "ok", "message": "Libro generato, inviato via email e file temporaneo eliminato."}
+        return {"status": "ok", "message": f"Libro {anno_libro} generato, inviato via email e file temporaneo eliminato."}
 
     except HTTPException: raise
     except Exception as e:
@@ -1435,7 +1441,6 @@ async def cron_genera_libri(request: Request):
         except Exception:
             pass
         raise HTTPException(status_code=500, detail=f"Errore: {e}")
-
 @app.get("/scarica-libro/{profile_id}")
 async def scarica_libro(profile_id: str):
     try:
