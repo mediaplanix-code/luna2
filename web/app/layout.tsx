@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Luna2 — Il tuo oroscopo personalizzato',
-  description: 'Scopri il tuo tema natale reale e ricevi il tuo oroscopo su WhatsApp e Telegram.',
+  title: 'TUFELIA — Il tuo cielo personale',
+  description: 'Astrologia personalizzata basata esclusivamente sul tuo tema natale. Oroscopo settimanale, consulti vocali e approfondimenti. Il tuo cielo, al singolare.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
