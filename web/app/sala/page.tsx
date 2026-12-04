@@ -62,8 +62,21 @@ function distanzaTempo(dataEvento: string): string {
   }
 }
 
-function AzioniTecniche({ argomento, testo }: { argomento: string, testo: string }) {
+// AGGIORNATO: accetta un contesto opzionale da passare alla voce
+function AzioniTecniche({ argomento, testo, contesto }: { argomento: string, testo: string, contesto?: string }) {
   const router = useRouter();
+  
+  const vaiAllaVoce = () => {
+    // Salviamo il contesto (se presente) nel sessionStorage
+    if (contesto) {
+      sessionStorage.setItem('tufelia_context', contesto);
+    } else {
+      // Se non c'è contesto specifico, svuotiamo per evitare testi vecchi
+      sessionStorage.removeItem('tufelia_context');
+    }
+    router.push(`/consulenza?focus=${argomento}`);
+  };
+
   return (
     <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
       <div style={{ textAlign: 'center', fontSize: '14px', color: 'var(--text-dim)', marginBottom: '12px' }}>
@@ -73,7 +86,7 @@ function AzioniTecniche({ argomento, testo }: { argomento: string, testo: string
         <button className="icon-btn" style={{ width: '48px', height: '48px' }} title="Chiedi alla Chat" onClick={() => router.push(`/chat?focus=${argomento}`)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
-        <button className="icon-btn accent" style={{ width: '48px', height: '48px' }} title="Approfondisci con la Voce" onClick={() => router.push(`/consulenza?focus=${argomento}`)}>
+        <button className="icon-btn accent" style={{ width: '48px', height: '48px' }} title="Approfondisci con la Voce" onClick={vaiAllaVoce}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
       </div>
@@ -95,9 +108,9 @@ function SalaContent() {
 
   // LOGICA STAGIONALE DEL LIBRO
   const now = new Date();
-  const currentMonth = now.getMonth(); // 0 = Gen, 10 = Nov, 11 = Dic
+  const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
-  const isBookSeason = [10, 11, 0].includes(currentMonth); // Nov, Dic, Gen
+  const isBookSeason = [10, 11, 0].includes(currentMonth);
   const bookYear = currentMonth === 0 ? currentYear : currentYear + 1;
 
   useEffect(() => {
@@ -318,7 +331,11 @@ function SalaContent() {
                   );
                 })}
               </div>
-              <AzioniTecniche argomento="tema_transiti" testo="Approfondisci" />
+              <AzioniTecniche 
+                argomento="tema_transiti" 
+                testo="Approfondisci" 
+                contesto={segnali.map((s: any) => `${s.pianeta} in ${s.aspetto} al tuo ${s.punto_natale}`).join('. ')}
+              />
             </Accordion>
           </div>
         </>
@@ -335,7 +352,11 @@ function SalaContent() {
               ))}
             </tbody>
           </table>
-          <AzioniTecniche argomento="tema_pianeti" testo="Approfondisci il significato" />
+          <AzioniTecniche 
+            argomento="tema_pianeti" 
+            testo="Approfondisci il significato" 
+            contesto={`Il tuo tema natale: ${Object.entries(planets).map(([nomeP, val]: any) => `${nomeP} in ${val.segno}`).join(', ')}`}
+          />
         </Accordion>
 
         <Accordion title="Case">
@@ -347,7 +368,11 @@ function SalaContent() {
               ))}
             </tbody>
           </table>
-          <AzioniTecniche argomento="tema_case" testo="Approfondisci il significato" />
+          <AzioniTecniche 
+            argomento="tema_case" 
+            testo="Approfondisci il significato" 
+            contesto={`Le tue case astrologiche: ${houses.map((c: number, i: number) => `${i+1}ª in ${lonToSign(c)}`).join(', ')}`}
+          />
         </Accordion>
 
         <Accordion title="Aspetti">
@@ -359,7 +384,11 @@ function SalaContent() {
               ))}
             </tbody>
           </table>
-          <AzioniTecniche argomento="tema_aspetti" testo="Approfondisci il significato" />
+          <AzioniTecniche 
+            argomento="tema_aspetti" 
+            testo="Approfondisci il significato" 
+            contesto={`I tuoi aspetti principali: ${aspects.slice(0, 5).map((a: any) => `${a.pianeta1} in ${a.tipo} con ${a.pianeta2}`).join(', ')}`}
+          />
         </Accordion>
 
         <Accordion title="Transiti">
@@ -373,7 +402,11 @@ function SalaContent() {
               ))}
             </tbody>
           </table>
-          <AzioniTecniche argomento="tema_transiti" testo="Approfondisci il significato" />
+          <AzioniTecniche 
+            argomento="tema_transiti" 
+            testo="Approfondisci il significato" 
+            contesto={`I tuoi transiti attuali: ${transitiList.map((t: any) => `${t.transito} in ${t.tipo} al tuo ${t.natale}`).join(', ')}`}
+          />
         </Accordion>
       </div>
 
@@ -381,23 +414,23 @@ function SalaContent() {
       <div className="accordion">
         <Accordion title={<span>❤️ Amore e Relazioni <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.amore)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.amore || '...')}</p>
-          <AzioniTecniche argomento="tema_amore" testo="Approfondisci" />
+          <AzioniTecniche argomento="tema_amore" testo="Approfondisci" contesto={settori?.amore} />
         </Accordion>
         <Accordion title={<span>💼 Carriera e Finanze <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.lavoro)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.lavoro || '...')}</p>
-          <AzioniTecniche argomento="tema_lavoro" testo="Approfondisci" />
+          <AzioniTecniche argomento="tema_lavoro" testo="Approfondisci" contesto={settori?.lavoro} />
         </Accordion>
         <Accordion title={<span>🌿 Salute e Benessere <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.salute)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.salute || '...')}</p>
-          <AzioniTecniche argomento="tema_salute" testo="Approfondisci" />
+          <AzioniTecniche argomento="tema_salute" testo="Approfondisci" contesto={settori?.salute} />
         </Accordion>
         <Accordion title={<span>🌱 Crescita Personale <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.crescita)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.crescita || '...')}</p>
-          <AzioniTecniche argomento="tema_crescita" testo="Approfondisci" />
+          <AzioniTecniche argomento="tema_crescita" testo="Approfondisci" contesto={settori?.crescita} />
         </Accordion>
         <Accordion title={<span>🔮 Previsioni Annuali <span style={{ color: '#F5A623', fontSize: '16px', marginLeft: '8px' }}>{renderStelle(stelle.previsioni)}</span></span> as any} bare>
           <p style={{ fontSize: '15px', lineHeight: '1.7', marginBottom: '16px' }}>{loadingSettori ? 'Sto leggendo le stelle...' : (settori?.previsioni || '...')}</p>
-          <AzioniTecniche argomento="tema_previsioni" testo="Approfondisci" />
+          <AzioniTecniche argomento="tema_previsioni" testo="Approfondisci" contesto={settori?.previsioni} />
         </Accordion>
       </div>
 
