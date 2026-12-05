@@ -1663,8 +1663,11 @@ async def admin_clienti(password: str = ""):
                 "marketing_consent": c.get("marketing_consent", False),
                 "importo_totale": float(c.get("importo_totale") or 0),
                 "data_ultimo_pagamento": c.get("data_ultimo_pagamento"),
-                "note": c.get("note", ""),        # <-- AGGIUNTO
-                "stato": c.get("stato", "attivo"), # <-- AGGIUNTO
+                "note": c.get("note", ""),
+                "stato": c.get("stato", "attivo"),
+                "last_login": c.get("last_login"),             # NUOVO
+                "chat_questions_used": c.get("chat_questions_used", 0), # NUOVO
+                "ultimo_sogno_gratuito": c.get("ultimo_sogno_gratuito")  # NUOVO
             })
 
         return {"status": "ok", "clienti": risultato, "totale": len(risultato)}
