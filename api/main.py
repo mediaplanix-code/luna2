@@ -1744,3 +1744,72 @@ async def admin_genera_libro(profile_id: str, password: str = ""):
         await client.post("https://luna2-api.onrender.com/cron/genera-libri", headers={"x-cron-secret": CRON_SECRET})
     
     return {"status": "ok", "message": "Libro in generazione. Arriverà via email."}
+
+@app.post("/admin/invia-email/{profile_id}")
+async def admin_invia_email(profile_id: str, payload: dict, password: str = ""):
+    try:
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        if not admin_password or password != admin_password:
+            raise HTTPException(status_code=403, detail="Non autorizzato.")
+
+        sb = create_client(SUPABASE_URL, SUPABASE_KEY)
+        res = sb.table("profiles").select("*").eq("id", profile_id).execute()
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Cliente non trovato")
+        
+        cliente = res.data[0]
+        email_cliente = cliente.get("email")
+        nome_cliente = cliente.get("nome", "Cliente")
+        
+        if not email_cliente:
+            raise HTTPException(status_code=400, detail="Il cliente non ha un'email registrata.")
+
+        oggetto = payload.get("oggetto", "Messaggio da TUFELIA")
+        messaggio = payload.get("messaggio", "")
+
+        if not messaggio:
+            raise HTTPException(status_code=400, detail="Il messaggio non può essere vuoto.")
+
+        api_key = os.getenv("RESEND_API_KEY")
+        if not api_key:
+            raise HTTPException(status_code=500, detail="Resend non configurato.")
+
+        html_content = f"""
+        <div style="font-family: Georgia, serif; max-width: 100%; width: 100%; background-color: #fcfbf7; padding: 20px; box-sizing: border-box; color: #1a1a1a;">
+            <h1 style="color: #0d1321; text-align: center; font-size: 22px; margin-bottom: 5px;">TUFELIA</h1>
+            <h2 style="color: #b89752; text-align: center; font-size: 16px; margin-top: 0;">Messaggio Personale</h2>
+            
+            <p style="font-size: 14px; line-height: 1.6;">Ciao <strong>{nome_cliente}</strong>,</p>
+            
+            <div style="background-color: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">
+                {messaggio}
+            </div>
+            
+            <div style="font-size: 11px; color: #999; text-align: center; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 20px;">
+                <p style="margin-bottom: 5px;">TUFELIA — La tua guida tra le stelle</p>
+                <p style="font-style: italic;">Se desideri rispondere, puoi farlo direttamente a questa email.</p>
+            </div>
+        </div>
+        """
+
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={
+                    "from": "TUFELIA <ciao@tufelia.com>", # Uso ciao@ per far capire che possono rispondere
+                    "to": [email_cliente],
+                    "reply_to": "ciao@tufelia.com",
+                    "subject": oggetto,
+                    "html": html_content
+                }
+            )
+            if r.status_code != 200:
+                print(f"=== ERRORE RESEND: {r.status_code} - {r.text} ===")
+                raise HTTPException(status_code=500, detail="Errore durante l'invio dell'email.")
+
+        return {"status": "ok", "message": "Email inviata con successo."}
+    except HTTPException: raise
+    except Exception as e:
+        print(f"=== ERRORE ADMIN EMAIL: {e} ===")
+        raise HTTPException(status_code=500, detail=str(e))
