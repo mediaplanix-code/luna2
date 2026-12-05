@@ -41,6 +41,8 @@ function ConsulenzaContent() {
   const [confermato, setConfermato] = useState(false);
   const [chiamataAttiva, setChiamataAttiva] = useState(false);
   const [inAvvio, setInAvvio] = useState(false);
+  
+  // Demo states
   const [demoInCorso, setDemoInCorso] = useState(false);
   const [demoFinita, setDemoFinita] = useState(false);
 
@@ -66,6 +68,11 @@ function ConsulenzaContent() {
     const t = localStorage.getItem('luna2_token');
     if (!t) { router.push('/form'); return; }
     setToken(t);
+
+    // CONTROLLO SE LA DEMO È GIÀ STATA FATTA IN PASSATO
+    if (localStorage.getItem('tufelia_demo_sent') === 'true') {
+      setDemoFinita(true);
+    }
   }, [router]);
 
   useEffect(() => () => {
@@ -96,9 +103,11 @@ function ConsulenzaContent() {
     return () => clearInterval(id);
   }, [token]);
 
-  // EFFETTO PER FAR PARTIRE LA DEMO IN AUTOMATICO
+  // EFFETTO PER FAR PARTIRE LA DEMO IN AUTOMATICO (solo la prima volta)
   useEffect(() => {
     if (token && !inCaricamento && demo && credito < 30 && !demoFinita && !demoInCorso) {
+      // Salviamo il flag PRIMA di avviare, così se ricarica non riparte
+      localStorage.setItem('tufelia_demo_sent', 'true');
       avviaDemo();
     }
   }, [token, inCaricamento, demo, credito, demoFinita, demoInCorso]);
@@ -158,7 +167,6 @@ function ConsulenzaContent() {
         } catch (e) { return; }
 
         if (msg.setupComplete) {
-          // Facciamo partire il saluto
           ws.send(JSON.stringify({
             clientContent: {
               turns: [{ role: "user", parts: [{ text: "Saluta." }] }],
@@ -223,13 +231,11 @@ function ConsulenzaContent() {
         body: JSON.stringify({ context: contestoLetto })
       });
       const sessionData = await sessionRes.json();
-      console.log("2. Risposta backend:", sessionData);
       
       if (!sessionRes.ok || !sessionData.prompt) {
         throw new Error(sessionData.detail || 'Impossibile preparare la sessione vocale.');
       }
 
-      console.log("3. Richiesta microfono...");
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       
@@ -241,13 +247,11 @@ function ConsulenzaContent() {
       const processor = audioCtx.createScriptProcessor(4096, 1, 1);
       processorRef.current = processor;
 
-      console.log("4. Connessione WebSocket a Gemini...");
       const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${sessionData.api_key}`;
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
-        console.log("5. WebSocket APERTO. Invio setup...");
         ws.send(JSON.stringify({
           setup: {
             model: "models/gemini-3.8-live",
@@ -282,8 +286,6 @@ function ConsulenzaContent() {
         } catch (e) { return; }
 
         if (msg.setupComplete) {
-          console.log("7. Setup completato! Avvio timer e microfono...");
-          
           ws.send(JSON.stringify({
             clientContent: {
               turns: [{ role: "user", parts: [{ text: "Ciao TUFELIA, presentati brevemente in due frasi." }] }],
