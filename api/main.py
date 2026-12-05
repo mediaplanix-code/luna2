@@ -996,6 +996,53 @@ async def crea_sessione_voce(token: str, focus: str = "generico", payload: dict 
         "api_key": ephemeral_token,
         "model": "gemini-3.8-live"
     }
+
+@app.post("/voce/anteprima/{token}")
+async def crea_anteprima_voce(token: str):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Voce non configurata.")
+
+    sb = create_client(SUPABASE_URL, SUPABASE_KEY)
+    res = sb.table("profiles").select("*").eq("access_token", token).execute()
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Profilo non trovato")
+    profile = res.data[0]
+
+    nome_cliente = profile.get("nome", "cliente")
+    
+    # Prompt fisso per l'anteprima
+    instructions = (
+        "Sei TUFELIA, consulente astrologica italiana. "
+        f"Dì ESATTAMENTE e SOLO questa frase, con voce calda: "
+        f"'Ciao {nome_cliente}, ti aspetto per approfondire. A presto.' "
+        "Non aggiungere nessun'altra parola. Poi fermati."
+    )
+
+    # Creazione Ephemeral Token
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                f"https://generativelanguage.googleapis.com/v1beta/auth_tokens?key={api_key}",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "uses": 1,
+                    "expireTime": (datetime.utcnow() + timedelta(minutes=5)).isoformat() + "Z"
+                }
+            )
+            if response.status_code != 200:
+                raise HTTPException(status_code=500, detail="Impossibile generare il token.")
+            data = response.json()
+            ephemeral_token = data.get("name")
+    except Exception as e:
+        print(f"=== ECCEZIONE TOKEN ANTEPRIMA: {e} ===")
+        raise HTTPException(status_code=500, detail="Errore di connessione.")
+
+    return {
+        "prompt": instructions,
+        "api_key": ephemeral_token,
+        "model": "gemini-3.8-live"
+    }
 # =========================================================
 # ALTRI ENDPOINT (transits, telegram, cron)
 # =========================================================
