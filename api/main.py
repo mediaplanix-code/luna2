@@ -597,6 +597,7 @@ async def ferma_voce(token: str):
 # SALA
 # =========================================================
 
+@app.get("/sala/{token}")
 async def get_sala(token: str):
     # IMPORTAZIONE CORRETTA (aggiunta calcola_stelle_transiti)
     from transiti import calcola_transiti_lenti, calcola_transiti_veloci, calcola_stelle_mese, calcola_stelle_settore, calcola_stelle_transiti
