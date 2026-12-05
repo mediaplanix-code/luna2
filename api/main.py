@@ -1092,6 +1092,24 @@ async def telegram_webhook(request: Request):
         
         prof = res.data[0]
         nome = prof["nome"]
+
+        # CONTROLLO PREVENTIVO: Questo telefono è già collegato a un altro profilo?
+        existing_telegram = sb.table("profiles").select("id, nome").eq("telegram_id", str(chat_id)).execute()
+        if existing_telegram.data:
+            profilo_esistente = existing_telegram.data[0]
+            # Se è lo stesso profilo, gli confermiamo che è già tutto a posto
+            if profilo_esistente["id"] == prof["id"]:
+                await send_telegram(chat_id, f"Ciao {nome}, il tuo account è già collegato correttamente. Riceverai qui i tuoi oroscopi e segnali.")
+            else:
+                # È un altro profilo, blocchiamo l'associazione
+                await send_telegram(chat_id, 
+                    f"Questo account Telegram è già collegato a un altro profilo sul sito. "
+                    f"Per collegarlo a questo nuovo profilo, devi prima cancellare il collegamento dal vecchio account "
+                    f"(o contattare l'assistenza). Altrimenti non potrai ricevere gli oroscopi e i segnali su questo profilo."
+                )
+            return {"ok": True}
+        
+        # Se non è collegato a nessuno, procediamo con l'associazione
         sb.table("profiles").update({"telegram_id": str(chat_id)}).eq("access_token", token).execute()
         
         await send_telegram(chat_id, f"Ciao <b>{nome}</b>, sono TUFELIA. \n\nIl tuo cielo è ora collegato a me. Da oggi, ogni settimana, riceverai qui il tuo oroscopo personale, scritto solo per te, basato sul tuo tema natale.\n\nNon previsioni uguali per tutti, ma le stelle che parlano al singolare.\n\nA presto,\nTUFELIA\n\n🌐 <a href='{SITE_URL}/sala?token={token}'>La tua Sala</a>")
