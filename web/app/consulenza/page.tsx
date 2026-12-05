@@ -42,7 +42,6 @@ function ConsulenzaContent() {
   const [chiamataAttiva, setChiamataAttiva] = useState(false);
   const [inAvvio, setInAvvio] = useState(false);
   
-  // Demo states
   const [demoInCorso, setDemoInCorso] = useState(false);
   const [demoFinita, setDemoFinita] = useState(false);
 
@@ -69,7 +68,6 @@ function ConsulenzaContent() {
     if (!t) { router.push('/form'); return; }
     setToken(t);
 
-    // CONTROLLO SE LA DEMO È GIÀ STATA FATTA IN PASSATO
     if (localStorage.getItem('tufelia_demo_sent') === 'true') {
       setDemoFinita(true);
     }
@@ -103,10 +101,8 @@ function ConsulenzaContent() {
     return () => clearInterval(id);
   }, [token]);
 
-  // EFFETTO PER FAR PARTIRE LA DEMO IN AUTOMATICO (solo la prima volta)
   useEffect(() => {
     if (token && !inCaricamento && demo && credito < 30 && !demoFinita && !demoInCorso) {
-      // Salviamo il flag PRIMA di avviare, così se ricarica non riparte
       localStorage.setItem('tufelia_demo_sent', 'true');
       avviaDemo();
     }
@@ -203,7 +199,6 @@ function ConsulenzaContent() {
         setDemoInCorso(false);
       };
       
-      // Chiudiamo la demo dopo 6 secondi per sicurezza
       setTimeout(() => {
         if (wsRef.current) wsRef.current.close();
       }, 6000);
@@ -222,7 +217,6 @@ function ConsulenzaContent() {
     maxVolumeRef.current = 0;
 
     try {
-      console.log("1. Richiesta sessione al backend...");
       const contestoLetto = sessionStorage.getItem('tufelia_context') || '';
 
       const sessionRes = await fetch(`${API_URL}/voce/sessione/${token}?focus=${encodeURIComponent(focus)}`, {
@@ -413,7 +407,10 @@ function ConsulenzaContent() {
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>{etichetta}</h1>
-      <p style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)', marginBottom: '22px' }}>15 minuti di accesso a tutto: chat, voce e approfondimenti.</p>
+      {/* Sottotitolo senza "15 minuti" e senza prezzo */}
+      <p style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)', marginBottom: '22px' }}>
+        Accesso completo a chat, voce e approfondimenti.
+      </p>
 
       {haCredito ? (
         <div style={{ background: 'rgba(6,214,160,0.06)', border: '1px solid rgba(6,214,160,0.3)', borderRadius: '10px', padding: '24px 20px', marginBottom: '20px', textAlign: 'center' }}>
@@ -434,7 +431,10 @@ function ConsulenzaContent() {
 
           {errore && <p style={{ fontSize: '13px', color: '#EF476F', marginBottom: '16px' }}>{errore}</p>}
 
-          <button onClick={vaiAlPagamento} className="cta" style={{ width: '100%', fontSize: '14px', padding: '12px', background: 'transparent', border: '1px solid #F5A623', color: '#F5A623' }}>+ Aggiungi altri 15 minuti (19€)</button>
+          {/* Pulsante secondario senza prezzo */}
+          <button onClick={vaiAlPagamento} className="cta" style={{ width: '100%', fontSize: '14px', padding: '12px', background: 'transparent', border: '1px solid #F5A623', color: '#F5A623' }}>
+            + Aggiungi altri 15 minuti
+          </button>
         </div>
       ) : (
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(245,166,35,0.2)', borderRadius: '10px', padding: '30px 20px', marginBottom: '20px', textAlign: 'center' }}>
@@ -447,18 +447,25 @@ function ConsulenzaContent() {
           ) : (
              <>
                {errore && <p style={{ fontSize: '13px', color: '#EF476F', marginBottom: '16px' }}>{errore}</p>}
-               <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '20px' }}>{nome ? `Ciao ${nome}, ` : ''}sblocca 15 minuti di accesso completo per 19€.</p>
-               <button onClick={vaiAlPagamento} className="cta" style={{ fontSize: '16px', padding: '16px 32px', margin: '0 auto', display: 'inline-block' }}>Paga 19€ e inizia</button>
+               {/* Testo senza prezzo */}
+               <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '20px' }}>
+                 {nome ? `Ciao ${nome}, ` : ''}sblocca 15 minuti di accesso completo.
+               </p>
+               {/* Pulsante principale con prezzo */}
+               <button onClick={vaiAlPagamento} className="cta" style={{ fontSize: '16px', padding: '16px 32px', margin: '0 auto', display: 'inline-block' }}>
+                 Paga 19€ e inizia
+               </button>
                <p style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '16px' }}>Pagamento sicuro con Stripe. Nessun abbonamento.</p>
              </>
           )}
         </div>
       )}
 
+      {/* Lista senza "15 minuti" e senza prezzo */}
       <div style={{ fontSize: '14px', lineHeight: '1.7', color: 'var(--text)', marginBottom: '20px', marginTop: '24px' }}>
         <p style={{ marginBottom: '12px' }}><strong>Cosa include:</strong></p>
         <ul style={{ paddingLeft: '20px', marginBottom: '16px' }}>
-          <li>15 minuti di accesso a chat, voce e approfondimenti</li>
+          <li>Accesso a chat, voce e approfondimenti</li>
           <li>Analisi del tuo tema natale e dei transiti attuali</li>
           <li>Risposte alle tue domande specifiche</li>
         </ul>
