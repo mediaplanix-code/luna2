@@ -597,7 +597,6 @@ async def ferma_voce(token: str):
 # SALA
 # =========================================================
 
-@app.get("/sala/{token}")
 async def get_sala(token: str):
     # IMPORTAZIONE CORRETTA (aggiunta calcola_stelle_transiti)
     from transiti import calcola_transiti_lenti, calcola_transiti_veloci, calcola_stelle_mese, calcola_stelle_settore, calcola_stelle_transiti
@@ -606,6 +605,9 @@ async def get_sala(token: str):
     res = sb.table("profiles").select("*").eq("access_token", token).execute()
     if not res.data: raise HTTPException(status_code=404, detail="Profilo non trovato")
     profile = res.data[0]
+
+    # AGGIUNTA: Traccia l'ultimo accesso (per il CRM)
+    sb.table("profiles").update({"last_login": datetime.utcnow().isoformat()}).eq("id", profile["id"]).execute()
     
     tema = calcola_tema_completo(
         str(profile["birth_date"]), str(profile["birth_time"])[:5],
