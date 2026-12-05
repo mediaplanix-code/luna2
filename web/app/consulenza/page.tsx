@@ -30,6 +30,7 @@ function ConsulenzaContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const focus = searchParams.get('focus') || 'generico';
+  const demo = searchParams.get('demo') === '1';
   const pagato = searchParams.get('pagato');
 
   const [nome, setNome] = useState('');
@@ -40,6 +41,8 @@ function ConsulenzaContent() {
   const [confermato, setConfermato] = useState(false);
   const [chiamataAttiva, setChiamataAttiva] = useState(false);
   const [inAvvio, setInAvvio] = useState(false);
+  const [demoInCorso, setDemoInCorso] = useState(false);
+  const [demoFinita, setDemoFinita] = useState(false);
 
   const timerStartedRef = useRef(false);
   const wsRef = useRef<WebSocket | null>(null);
@@ -93,6 +96,13 @@ function ConsulenzaContent() {
     return () => clearInterval(id);
   }, [token]);
 
+  // EFFETTO PER FAR PARTIRE LA DEMO IN AUTOMATICO
+  useEffect(() => {
+    if (token && !inCaricamento && demo && credito < 30 && !demoFinita && !demoInCorso) {
+      avviaDemo();
+    }
+  }, [token, inCaricamento, demo, credito, demoFinita, demoInCorso]);
+
   const vaiAlPagamento = () => { window.location.href = STRIPE_PAYMENT_LINK; };
 
   const stopAndClearAudioQueue = () => {
@@ -105,6 +115,97 @@ function ConsulenzaContent() {
     }
   };
 
+  const avviaDemo = async () => {
+    if (!token || demoInCorso) return;
+    setDemoInCorso(true);
+    setErrore('');
+
+    try {
+      const sessionRes = await fetch(`${API_URL}/voce/anteprima/${token}`, { method: 'POST' });
+      const sessionData = await sessionRes.json();
+      
+      if (!sessionRes.ok || !sessionData.prompt) throw new Error("Errore anteprima");
+
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
+      audioCtxRef.current = audioCtx;
+      await audioCtx.resume(); 
+
+      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${sessionData.api_key}`;
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          setup: {
+            model: "models/gemini-3.8-live",
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+            },
+            systemInstruction: { parts: [{ text: sessionData.prompt }] }
+          }
+        }));
+      };
+
+      ws.onmessage = async (event) => {
+        let msg;
+        try {
+          if (event.data instanceof Blob) {
+            msg = JSON.parse(await event.data.text());
+          } else {
+            msg = JSON.parse(event.data);
+          }
+        } catch (e) { return; }
+
+        if (msg.setupComplete) {
+          // Facciamo partire il saluto
+          ws.send(JSON.stringify({
+            clientContent: {
+              turns: [{ role: "user", parts: [{ text: "Saluta." }] }],
+              turnComplete: true
+            }
+          }));
+        }
+
+        const parts = msg.serverContent?.modelTurn?.parts || [];
+        for (const part of parts) {
+          if (part.inlineData?.data && audioCtxRef.current) {
+            const binaryString = atob(part.inlineData.data);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+            const dataView = new DataView(bytes.buffer);
+            const audioBuffer = audioCtxRef.current.createBuffer(1, bytes.length / 2, 24000);
+            const channelData = audioBuffer.getChannelData(0);
+            for (let i = 0; i < audioBuffer.length; i++) channelData[i] = dataView.getInt16(i * 2, true) / 32768.0;
+            
+            const sourceNode = audioCtxRef.current.createBufferSource();
+            sourceNode.buffer = audioBuffer;
+            sourceNode.connect(audioCtxRef.current.destination);
+            
+            const currentTime = audioCtxRef.current.currentTime;
+            if (nextPlayTimeRef.current < currentTime) nextPlayTimeRef.current = currentTime;
+            sourceNode.start(nextPlayTimeRef.current);
+            nextPlayTimeRef.current += audioBuffer.duration;
+          }
+        }
+      };
+
+      ws.onclose = () => {
+        setDemoFinita(true);
+        setDemoInCorso(false);
+      };
+      
+      // Chiudiamo la demo dopo 6 secondi per sicurezza
+      setTimeout(() => {
+        if (wsRef.current) wsRef.current.close();
+      }, 6000);
+
+    } catch (e) {
+      setDemoInCorso(false);
+      setDemoFinita(true);
+    }
+  };
+
   const avviaChiamata = async () => {
     if (!token || inAvvio || chiamataAttiva) return;
     setErrore('');
@@ -114,8 +215,6 @@ function ConsulenzaContent() {
 
     try {
       console.log("1. Richiesta sessione al backend...");
-      
-      // Recuperiamo il testo che il cliente ha appena letto (es. un sogno)
       const contestoLetto = sessionStorage.getItem('tufelia_context') || '';
 
       const sessionRes = await fetch(`${API_URL}/voce/sessione/${token}?focus=${encodeURIComponent(focus)}`, {
@@ -154,13 +253,7 @@ function ConsulenzaContent() {
             model: "models/gemini-3.8-live",
             generationConfig: {
               responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: "Kore"
-                  }
-                }
-              }
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
             },
             realtimeInputConfig: {
               automaticActivityDetection: {
@@ -172,9 +265,7 @@ function ConsulenzaContent() {
               },
               activityHandling: "START_OF_ACTIVITY_INTERRUPTS"
             },
-            systemInstruction: {
-              parts: [{ text: sessionData.prompt }]
-            }
+            systemInstruction: { parts: [{ text: sessionData.prompt }] }
           }
         }));
       };
@@ -188,20 +279,14 @@ function ConsulenzaContent() {
           } else {
             msg = JSON.parse(event.data);
           }
-        } catch (e) {
-          console.error("Errore parsing messaggio:", e);
-          return;
-        }
+        } catch (e) { return; }
 
         if (msg.setupComplete) {
           console.log("7. Setup completato! Avvio timer e microfono...");
           
           ws.send(JSON.stringify({
             clientContent: {
-              turns: [{
-                role: "user",
-                parts: [{ text: "Ciao TUFELIA, presentati brevemente in due frasi." }]
-              }],
+              turns: [{ role: "user", parts: [{ text: "Ciao TUFELIA, presentati brevemente in due frasi." }] }],
               turnComplete: true
             }
           }));
@@ -225,30 +310,24 @@ function ConsulenzaContent() {
               
               frameCountRef.current++;
               if (frameCountRef.current % 50 === 0) {
-                console.log(`[DEBUG MIC] Frame ${frameCountRef.current} - Volume max rilevato: ${maxVolumeRef.current.toFixed(4)} - Stato WS: ${wsRef.current.readyState}`);
+                console.log(`[DEBUG MIC] Frame ${frameCountRef.current} - Volume max: ${maxVolumeRef.current.toFixed(4)} - Stato WS: ${wsRef.current.readyState}`);
               }
               
               const pcm16 = float32ToInt16(inputData);
               const base64Data = arrayBufferToBase64(pcm16);
               
               ws.send(JSON.stringify({
-                realtimeInput: {
-                  audio: {
-                    data: base64Data,
-                    mimeType: "audio/pcm;rate=16000"
-                  }
-                }
+                realtimeInput: { audio: { data: base64Data, mimeType: "audio/pcm;rate=16000" } }
               }));
             };
             source.connect(processor);
             processor.connect(audioCtx.destination);
           } else {
-            throw new Error('Non riesco ad avviare il conteggio del credito.');
+            throw new Error('Errore avvio credito.');
           }
         }
 
         if (msg.serverContent?.interrupted) {
-          console.log("L'utente ha interrotto. Svuoto la coda audio.");
           stopAndClearAudioQueue();
           return;
         }
@@ -260,26 +339,20 @@ function ConsulenzaContent() {
             if (audioCtxRef.current) {
               const binaryString = atob(audioData);
               const bytes = new Uint8Array(binaryString.length);
-              for (let i = 0; i < binaryString.length; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-              }
+              for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
               const dataView = new DataView(bytes.buffer);
               const audioBuffer = audioCtxRef.current.createBuffer(1, bytes.length / 2, 24000);
               const channelData = audioBuffer.getChannelData(0);
-              for (let i = 0; i < audioBuffer.length; i++) {
-                channelData[i] = dataView.getInt16(i * 2, true) / 32768.0;
-              }
+              for (let i = 0; i < audioBuffer.length; i++) channelData[i] = dataView.getInt16(i * 2, true) / 32768.0;
+              
               const sourceNode = audioCtxRef.current.createBufferSource();
               sourceNode.buffer = audioBuffer;
               sourceNode.connect(audioCtxRef.current.destination);
               
               const currentTime = audioCtxRef.current.currentTime;
-              if (nextPlayTimeRef.current < currentTime) {
-                nextPlayTimeRef.current = currentTime;
-              }
+              if (nextPlayTimeRef.current < currentTime) nextPlayTimeRef.current = currentTime;
               sourceNode.start(nextPlayTimeRef.current);
               nextPlayTimeRef.current += audioBuffer.duration;
-
               activeAudioSourcesRef.current.push(sourceNode);
               sourceNode.onended = () => {
                 activeAudioSourcesRef.current = activeAudioSourcesRef.current.filter(s => s !== sourceNode);
@@ -289,41 +362,26 @@ function ConsulenzaContent() {
         }
       };
 
-      ws.onerror = (err) => {
-        console.error('8. WebSocket ERRORE:', err);
-        setErrore('Connessione interrotta. Controlla la connessione.');
+      ws.onerror = () => {
+        setErrore('Errore di connessione.');
         fermaChiamata();
       };
 
-      ws.onclose = (event) => {
-        console.log("9. WebSocket CHIUSO:", event.code, event.reason);
+      ws.onclose = () => {
         fermaChiamata();
       };
 
     } catch (e: any) {
-      console.error('Errore voce Realtime:', e);
-      setErrore(e?.message || 'Impossibile avviare la voce. Controlla il microfono.');
+      setErrore(e?.message || 'Errore avvio.');
       fermaChiamata();
     }
   };
 
   const fermaChiamata = () => {
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
-    }
-    if (processorRef.current) {
-      processorRef.current.disconnect();
-      processorRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close();
-      audioCtxRef.current = null;
-    }
+    if (wsRef.current) { wsRef.current.close(); wsRef.current = null; }
+    if (processorRef.current) { processorRef.current.disconnect(); processorRef.current = null; }
+    if (streamRef.current) { streamRef.current.getTracks().forEach(track => track.stop()); streamRef.current = null; }
+    if (audioCtxRef.current) { audioCtxRef.current.close(); audioCtxRef.current = null; }
     
     stopAndClearAudioQueue();
     setChiamataAttiva(false);
@@ -378,10 +436,20 @@ function ConsulenzaContent() {
         </div>
       ) : (
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(245,166,35,0.2)', borderRadius: '10px', padding: '30px 20px', marginBottom: '20px', textAlign: 'center' }}>
-          {errore && <p style={{ fontSize: '13px', color: '#EF476F', marginBottom: '16px' }}>{errore}</p>}
-          <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '20px' }}>{nome ? `Ciao ${nome}, ` : ''}sblocca 15 minuti di accesso completo per 19€.</p>
-          <button onClick={vaiAlPagamento} className="cta" style={{ fontSize: '16px', padding: '16px 32px', margin: '0 auto', display: 'inline-block' }}>Paga 19€ e inizia</button>
-          <p style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '16px' }}>Pagamento sicuro con Stripe. Nessun abbonamento.</p>
+          
+          {demo && !demoFinita ? (
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{ fontSize: '40px', marginBottom: '10px' }}>🔊</div>
+              <p style={{ fontSize: '16px', color: '#F5A623', fontWeight: 'bold' }}>TUFELIA ti sta salutando...</p>
+            </div>
+          ) : (
+             <>
+               {errore && <p style={{ fontSize: '13px', color: '#EF476F', marginBottom: '16px' }}>{errore}</p>}
+               <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '20px' }}>{nome ? `Ciao ${nome}, ` : ''}sblocca 15 minuti di accesso completo per 19€.</p>
+               <button onClick={vaiAlPagamento} className="cta" style={{ fontSize: '16px', padding: '16px 32px', margin: '0 auto', display: 'inline-block' }}>Paga 19€ e inizia</button>
+               <p style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '16px' }}>Pagamento sicuro con Stripe. Nessun abbonamento.</p>
+             </>
+          )}
         </div>
       )}
 
