@@ -481,7 +481,11 @@ function SalaContent() {
       )}
 
       <div style={{ display: 'flex', gap: '12px', marginTop: '30px' }}>
-        <button onClick={() => router.push('/consulenza')} className="cta" style={{ flex: 1, fontSize: '15px', padding: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+        <button 
+          onClick={() => router.push(haCredito ? '/consulenza' : '/consulenza?demo=1')} 
+          className="cta" 
+          style={{ flex: 1, fontSize: '15px', padding: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
           {haCredito ? 'Parla con TUFELIA' : 'Prenota consulto'}
         </button>
