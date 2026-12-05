@@ -13,7 +13,6 @@ export default function AdminPage() {
   const [inCaricamento, setInCaricamento] = useState(false);
   const [clienteSelezionato, setClienteSelezionato] = useState<any>(null);
   
-  // Tab all'interno della modale: 'anagrafica' | 'attivita' | 'gestione'
   const [tabAttiva, setTabAttiva] = useState('anagrafica');
 
   const [filtroSesso, setFiltroSesso] = useState('');
@@ -24,6 +23,11 @@ export default function AdminPage() {
   
   const [minutiCustom, setMinutiCustom] = useState('');
   const [notaCustom, setNotaCustom] = useState('');
+
+  // STATI PER L'INVIO EMAIL
+  const [emailOggetto, setEmailOggetto] = useState('');
+  const [emailMessaggio, setEmailMessaggio] = useState('');
+  const [emailInviata, setEmailInviata] = useState(false);
 
   const accedi = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +69,30 @@ export default function AdminPage() {
     try {
       const r = await fetch(`${API_URL}/admin/nota/${clienteSelezionato.id}?nota=${encodeURIComponent(notaCustom)}&password=${encodeURIComponent(password)}`, { method: 'POST' });
       if (r.ok) { alert('Nota salvata'); aggiornaLista(); } else { alert('Errore'); }
+    } catch { alert('Errore di connessione'); }
+  };
+
+  const inviaEmail = async () => {
+    if (!clienteSelezionato || !emailOggetto || !emailMessaggio) {
+      alert("Compila sia l'oggetto che il messaggio.");
+      return;
+    }
+    try {
+      const r = await fetch(`${API_URL}/admin/invia-email/${clienteSelezionato.id}?password=${encodeURIComponent(password)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ oggetto: emailOggetto, messaggio: emailMessaggio })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        alert('Email inviata con successo!');
+        setEmailOggetto('');
+        setEmailMessaggio('');
+        setEmailInviata(true);
+        setTimeout(() => setEmailInviata(false), 3000);
+      } else {
+        alert('Errore: ' + d.detail);
+      }
     } catch { alert('Errore di connessione'); }
   };
 
@@ -247,31 +275,57 @@ export default function AdminPage() {
               )}
 
               {tabAttiva === 'gestione' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }}>
-                  <div>
-                    <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Note Interne</div>
-                    <textarea 
-                      value={notaCustom} 
-                      onChange={e => setNotaCustom(e.target.value)} 
-                      style={{ width: '100%', height: '150px', padding: '15px', borderRadius: '8px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '14px', lineHeight: '1.5', resize: 'vertical', marginBottom: '10px', outline: 'none' }} 
-                      placeholder="Scrivi qui appunti, richieste del cliente, ecc..."
-                    />
-                    <button onClick={salvaNota} style={{ background: '#444', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '5px', cursor: 'pointer', fontSize: '13px' }}>Salva Nota</button>
-                  </div>
-                  <div>
-                    <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Regala Minuti</div>
-                    <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
-                      <input type="number" placeholder="Minuti" value={minutiCustom} onChange={e => setMinutiCustom(e.target.value)} style={{ flex: 1, padding: '10px', borderRadius: '5px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '14px', outline: 'none' }} />
-                      <button onClick={() => { regalaMinuti(clienteSelezionato.id, parseInt(minutiCustom)); setMinutiCustom(''); }} style={{ background: '#F5A623', border: 'none', padding: '10px 20px', borderRadius: '5px', fontWeight: 'bold', cursor: 'pointer', color: '#000', fontSize: '14px' }}>Regala</button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                  
+                  {/* RIGA 1: Note e Regala Minuti */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }}>
+                    <div>
+                      <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Note Interne</div>
+                      <textarea 
+                        value={notaCustom} 
+                        onChange={e => setNotaCustom(e.target.value)} 
+                        style={{ width: '100%', height: '120px', padding: '15px', borderRadius: '8px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '14px', lineHeight: '1.5', resize: 'vertical', marginBottom: '10px', outline: 'none' }} 
+                        placeholder="Scrivi qui appunti, richieste del cliente, ecc..."
+                      />
+                      <button onClick={salvaNota} style={{ background: '#444', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '5px', cursor: 'pointer', fontSize: '13px' }}>Salva Nota</button>
                     </div>
+                    <div>
+                      <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Regala Minuti</div>
+                      <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
+                        <input type="number" placeholder="Minuti" value={minutiCustom} onChange={e => setMinutiCustom(e.target.value)} style={{ flex: 1, padding: '10px', borderRadius: '5px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '14px', outline: 'none' }} />
+                        <button onClick={() => { regalaMinuti(clienteSelezionato.id, parseInt(minutiCustom)); setMinutiCustom(''); }} style={{ background: '#F5A623', border: 'none', padding: '10px 20px', borderRadius: '5px', fontWeight: 'bold', cursor: 'pointer', color: '#000', fontSize: '14px' }}>Regala</button>
+                      </div>
 
-                    <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Azioni</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <button onClick={generaLibroManuale} style={{ background: 'transparent', border: '1px solid #F5A623', color: '#F5A623', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>📖 Genera/Invia Libro</button>
-                      <button onClick={bloccaCliente} style={{ background: 'transparent', border: '1px solid #EF476F', color: '#EF476F', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>🚫 Blocca Cliente</button>
-                      <button onClick={cancellaCliente} style={{ background: '#EF476F', border: 'none', color: '#fff', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>❌ Cancella Account</button>
+                      <div style={{ marginBottom: '10px', fontSize: '13px', color: '#F5A623', fontWeight: 'bold', textTransform: 'uppercase' }}>Azioni</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <button onClick={generaLibroManuale} style={{ background: 'transparent', border: '1px solid #F5A623', color: '#F5A623', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>📖 Genera/Invia Libro</button>
+                        <button onClick={bloccaCliente} style={{ background: 'transparent', border: '1px solid #EF476F', color: '#EF476F', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>🚫 Blocca Cliente</button>
+                        <button onClick={cancellaCliente} style={{ background: '#EF476F', border: 'none', color: '#fff', padding: '12px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' }}>❌ Cancella Account</button>
+                      </div>
                     </div>
                   </div>
+
+                  {/* RIGA 2: Invia Email al Cliente (Ticket) */}
+                  <div style={{ borderTop: '1px solid #222', paddingTop: '20px' }}>
+                    <div style={{ marginBottom: '15px', fontSize: '15px', color: '#fff', fontWeight: 'bold' }}>✉️ Invia un Messaggio al Cliente</div>
+                    <input 
+                      type="text" 
+                      placeholder="Oggetto dell'email (es. Risposta alla tua richiesta)" 
+                      value={emailOggetto} 
+                      onChange={e => setEmailOggetto(e.target.value)} 
+                      style={{ width: '100%', padding: '12px', borderRadius: '5px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', marginBottom: '10px', fontSize: '14px', outline: 'none' }} 
+                    />
+                    <textarea 
+                      placeholder="Scrivi qui il testo dell'email..." 
+                      value={emailMessaggio} 
+                      onChange={e => setEmailMessaggio(e.target.value)} 
+                      style={{ width: '100%', height: '120px', padding: '15px', borderRadius: '5px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '14px', lineHeight: '1.5', resize: 'vertical', marginBottom: '10px', outline: 'none' }} 
+                    />
+                    <button onClick={inviaEmail} style={{ background: '#0d1321', border: '1px solid #F5A623', color: '#F5A623', padding: '12px 24px', borderRadius: '5px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {emailInviata ? '✅ Inviata!' : 'Invia Email'}
+                    </button>
+                  </div>
+
                 </div>
               )}
 
