@@ -1,55 +1,126 @@
 import Link from 'next/link';
 import Accordion from './components/Accordion';
+import Starfield from './components/Starfield';
 
 export default function Landing() {
   return (
-    <div className="canvas">
-      <div className="topbar">
-        <div className="brand">✦ TUFELIA</div>
-        <Link href="/accedi" className="login">Accedi</Link>
-      </div>
+    <div className="canvas" style={{ position: 'relative', overflow: 'hidden' }}>
+      <Starfield count={42} />
 
-      <div className="hero">
-        <h1>Parla col tuo futuro.</h1>
-        <Link href="/form" className="cta">Personalizza</Link>
-      </div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <div className="topbar">
+          <Link href="/" className="brand" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true">
+              <polygon points="60,4 67,29 53,29" fill="#F5A623" />
+              <polygon points="60,116 66,91 54,91" fill="#F5A623" />
+              <polygon points="4,60 29,53 29,67" fill="#F5A623" />
+              <polygon points="116,60 91,53 91,67" fill="#F5A623" />
+              <path
+                d="M38,60 C38,46 48,39 60,39 C72,39 82,46 82,60 C82,72 72,79 60,79 C55,79 50,77 46,75 L38,82 L41,71 C39,68 38,64 38,60 Z"
+                fill="#0d1321"
+                stroke="#F5A623"
+                strokeWidth="2.5"
+              />
+              <g fill="#F5A623">
+                <rect x="47" y="57" width="2.5" height="7" rx="1" />
+                <rect x="52" y="53" width="2.5" height="15" rx="1" />
+                <rect x="57" y="49" width="2.5" height="23" rx="1" />
+                <rect x="62" y="52" width="2.5" height="17" rx="1" />
+                <rect x="67" y="56" width="2.5" height="9" rx="1" />
+              </g>
+            </svg>
+            <span style={{ fontFamily: 'Cinzel, Georgia, serif', letterSpacing: '3px' }}>TUFELIA</span>
+          </Link>
+          <Link href="/accedi" className="login">Accedi</Link>
+        </div>
 
-      <div className="accordion">
-        <Accordion title="Cos'è TUFELIA" bare>
-          Un servizio di astrologia personalizzata basato esclusivamente sul tuo tema natale.
-          Invio settimanale del tuo oroscopo, con possibilità di consulto di approfondimento con
-          la voce. Possibili ulteriori invii di alert, uno o due al cambio importante del tuo cielo.
-          E se desideri approfondire, ci parliamo. Con la voce.
-        </Accordion>
+        <div className="hero" style={{ position: 'relative' }}>
+          <h1>Parla col tuo futuro.</h1>
+          <p style={{ fontSize: '14px', color: 'var(--text-dim)', marginBottom: '22px' }}>
+            Astrologia basata solo sul tuo tema natale reale.
+          </p>
+          <Link href="/form" className="cta">Calcola il tuo cielo</Link>
+          <p style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '12px' }}>
+            Gratis. Nessun abbonamento. Il tuo tema natale in un minuto.
+          </p>
+        </div>
 
-        <Accordion title="Come funziona" bare>
-          Ti iscrivi, inserisci i tuoi dati di nascita, e il tuo profilo è pronto. Ti scrivo
-          attraverso Telegram, email o WhatsApp il tuo oroscopo personalizzato. E quando vuoi
-          approfondire, ci parliamo. Con la voce. Tutto qui.
-        </Accordion>
+        <div style={{ margin: '0 16px 28px', textAlign: 'center' }}>
+          <div style={{ fontSize: '11px', letterSpacing: '2px', color: '#e2c792', textTransform: 'uppercase', marginBottom: '10px' }}>
+            Perché TUFELIA
+          </div>
+          <p style={{ fontSize: '15px', lineHeight: '1.75', color: 'var(--text)', maxWidth: '420px', margin: '0 auto' }}>
+            TUFELIA nasce da un <em>tu</em> e da una <em>Felia</em>. Il “tu” è la scusa per guardare il cielo da vicino,
+            al singolare. “Felia” viene dalla radice di <em>felix</em>: felice, fecondo, fortunato.
+            <br />
+            <strong style={{ color: '#F5A623' }}>Il tuo cielo, letto per te. Non per tutti.</strong>
+          </p>
+        </div>
 
-        <Accordion title="Gli alert" bare>
-          Gli alert sono le spiegazioni in anticipo di ciò che è previsto nel tuo cielo, per
-          affrontarlo in modo preparato e non subirlo.
-        </Accordion>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', margin: '0 16px 28px' }}>
+          <div style={{ border: '1px solid rgba(245,166,35,0.25)', borderRadius: '10px', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
+            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>OROSCOPO & ALERT</div>
+            <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text)' }}>
+              Ogni settimana i transiti specifici del tuo tema natale, e un avviso quando il tuo cielo cambia.
+            </p>
+          </div>
+          <div style={{ border: '1px solid rgba(245,166,35,0.25)', borderRadius: '10px', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
+            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>VOCE 24/7</div>
+            <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text)' }}>
+              Una chat riservata e continua, e una consulenza vocale disponibile quando vuoi, dal telefono.
+            </p>
+          </div>
+          <div style={{ border: '1px solid rgba(245,166,35,0.25)', borderRadius: '10px', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
+            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>IL TUO LIBRO</div>
+            <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text)' }}>
+              “Il Tuo Cielo”: un libro astrologico annuale scritto solo per te, da conservare.
+            </p>
+          </div>
+        </div>
 
-        <Accordion title="La voce con cui parli" bare>
-          Quando vuoi approfondire, prenoti una sessione vocale di 15 minuti. Parliamo del momento
-          astrale del tuo personalissimo tema, delle tue domande, di quello che ti sta a cuore.
-          Un vero consulto dedicato.
-        </Accordion>
+        <div className="accordion">
+          <Accordion title="Cos'è TUFELIA" bare defaultOpen={true}>
+            TUFELIA è un servizio di astrologia personalizzata basato esclusivamente sul tuo tema natale reale.
+            Non oroscopi uguali per tutti, ma il tuo cielo letto al singolare: transiti specifici, chat riservata,
+            voce disponibile e approfondimenti dedicati.
+          </Accordion>
 
-        <Accordion title="Quanto costa" bare>
-          L&apos;iscrizione è gratuita. Il messaggio settimanale e gli avvisi sono gratuiti. La chat
-          è gratuita per le prime 3 domande. La sessione vocale ha un costo per consulto.
-          Nessun abbonamento, nessun costo nascosto.
-        </Accordion>
-      </div>
+          <Accordion title="Come funziona" bare>
+            Ti iscrivi, inserisci i tuoi dati di nascita e il tuo profilo è pronto. TUFELIA calcola il tuo tema natale
+            e ti accompagna con l’oroscopo settimanale, gli avvisi sui transiti e una chat continua. Quando vuoi approfondire,
+            parli con la voce. Tutto qui.
+          </Accordion>
 
-      <div className="footer">
-        <Link href="/privacy">Privacy</Link>·
-        <Link href="/disclaimer">Disclaimer</Link>·
-        <Link href="/faq">FAQ</Link>
+          <Accordion title="Gli alert" bare>
+            Gli alert sono le spiegazioni in anticipo di ciò che è previsto nel tuo cielo, per affrontarlo in modo preparato
+            e non subirlo. Non avvisi uguali per tutti: solo i transiti che toccano il tuo tema natale.
+          </Accordion>
+
+          <Accordion title="La voce con cui parli" bare>
+            Quando vuoi approfondire, prenoti una sessione vocale dedicata. Parliamo del momento astrale del tuo
+            personalissimo tema, delle tue domande, di quello che ti sta a cuore. Un consulto vero, a portata di telefono.
+          </Accordion>
+
+          <Accordion title="Quanto costa" bare>
+            L’iscrizione è gratuita. Il messaggio settimanale e gli avvisi sono gratuiti. La chat è gratuita per le prime
+            domande. Gli approfondimenti vocali e il libro hanno un costo per consulto o per opera.
+            Nessun abbonamento, nessun costo nascosto.
+          </Accordion>
+        </div>
+
+        <div style={{ margin: '24px 16px 0', textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)', lineHeight: '1.6' }}>
+          I tuoi dati restano tuoi. GDPR. Cancellazione in un clic.<br />
+          Gratis per iniziare · Nessun abbonamento · 24 ore su 24
+        </div>
+
+        <div className="footer" style={{ marginTop: '30px', textAlign: 'center', paddingBottom: '24px' }}>
+          <div style={{ fontFamily: 'Cinzel, serif', color: '#e2c792', fontSize: '12px', letterSpacing: '2px', marginBottom: '10px' }}>
+            TUFELIA — Il tuo cielo, al singolare
+          </div>
+          <Link href="/privacy">Privacy</Link>·
+          <Link href="/disclaimer">Disclaimer</Link>·
+          <Link href="/faq">FAQ</Link>
+        </div>
       </div>
     </div>
   );
