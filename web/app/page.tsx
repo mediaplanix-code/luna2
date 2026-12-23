@@ -47,13 +47,11 @@ export default function Landing() {
 
         <div style={{ margin: '0 16px 28px', textAlign: 'center' }}>
           <div style={{ fontSize: '11px', letterSpacing: '2px', color: '#e2c792', textTransform: 'uppercase', marginBottom: '10px' }}>
-            Perché TUFELIA
+            Il tuo cielo, al singolare
           </div>
           <p style={{ fontSize: '15px', lineHeight: '1.75', color: 'var(--text)', maxWidth: '420px', margin: '0 auto' }}>
-            TUFELIA nasce da un <em>tu</em> e da una <em>Felia</em>. Il “tu” è la scusa per guardare il cielo da vicino,
-            al singolare. “Felia” viene dalla radice di <em>felix</em>: felice, fecondo, fortunato.
-            <br />
-            <strong style={{ color: '#F5A623' }}>Il tuo cielo, letto per te. Non per tutti.</strong>
+            Non oroscopi uguali per tutti. TUFELIA legge il tuo tema natale e te lo racconta ogni giorno:
+            i tuoi transiti, le tue domande, il tuo spazio.
           </p>
         </div>
 
@@ -65,15 +63,15 @@ export default function Landing() {
             </p>
           </div>
           <div style={{ border: '1px solid rgba(245,166,35,0.25)', borderRadius: '10px', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
-            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>VOCE 24/7</div>
+            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>CHAT RISERVATA</div>
             <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text)' }}>
-              Una chat riservata e continua, e una consulenza vocale disponibile quando vuoi, dal telefono.
+              Un dialogo continuo e privato con TUFELIA: riprende da dove eri rimasto, quando vuoi tu.
             </p>
           </div>
           <div style={{ border: '1px solid rgba(245,166,35,0.25)', borderRadius: '10px', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
-            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>IL TUO LIBRO</div>
+            <div style={{ fontFamily: 'Cinzel, serif', color: '#F5A623', fontSize: '12px', letterSpacing: '2px', marginBottom: '6px' }}>VOCE 24/7</div>
             <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text)' }}>
-              “Il Tuo Cielo”: un libro astrologico annuale scritto solo per te, da conservare.
+              Una consulenza vocale disponibile quando vuoi, dal telefono. Nessun appuntamento, nessuna attesa.
             </p>
           </div>
         </div>
@@ -103,7 +101,7 @@ export default function Landing() {
 
           <Accordion title="Quanto costa" bare>
             L’iscrizione è gratuita. Il messaggio settimanale e gli avvisi sono gratuiti. La chat è gratuita per le prime
-            domande. Gli approfondimenti vocali e il libro hanno un costo per consulto o per opera.
+            domande. Gli approfondimenti vocali hanno un costo per consulto.
             Nessun abbonamento, nessun costo nascosto.
           </Accordion>
         </div>
