@@ -44,7 +44,7 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_API = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}" if TELEGRAM_TOKEN else None
 CRON_SECRET = os.getenv("CRON_SECRET", "")
 
-SITE_URL = "https://luna2-2hw.pages.dev"
+SITE_URL = "https://www.tufelia.com"
 
 PIANETI = {
     "Sole": swe.SUN, "Luna": swe.MOON, "Mercurio": swe.MERCURY,
