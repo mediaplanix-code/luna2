@@ -1638,6 +1638,28 @@ async def invia_email_libro(email_cliente: str, nome_cliente: str, percorso_file
         print(f"=== ERRORE INVIO EMAIL: {e} ===")
         return False
 
+
+async def send_telegram(chat_id, text):
+    if not TELEGRAM_API:
+        print("=== TELEGRAM non configurato ===")
+        return
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.post(
+                f"{TELEGRAM_API}/sendMessage",
+                json={
+                    "chat_id": chat_id,
+                    "text": text,
+                    "parse_mode": "HTML",
+                    "disable_web_page_preview": True
+                }
+            )
+            if r.status_code != 200:
+                print(f"=== ERRORE TELEGRAM: {r.status_code} - {r.text} ===")
+    except Exception as e:
+        print(f"=== ECCEZIONE TELEGRAM: {e} ===")
+
+
 @app.post("/cancella-account/{token}")
 async def cancella_account(token: str):
     try:
@@ -1667,12 +1689,12 @@ async def cancella_account(token: str):
         print(f"=== ERRORE CANCELLAZIONE ACCOUNT: {e} ===")
         raise HTTPException(status_code=500, detail=str(e))
 
+
 async def unlink_telegram_account(chat_id):
     sb = create_client(SUPABASE_URL, SUPABASE_KEY)
     try:
         sb.table("profiles").update({"telegram_id": None}).eq("telegram_id", str(chat_id)).execute()
     except Exception: pass
-
     # =========================================================
 # ADMIN PANEL
 # =========================================================
