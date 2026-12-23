@@ -42,7 +42,44 @@ export default function AccediPage() {
     <div className="canvas">
       <div className="topbar">
         <Link href="/" className="back">← Home</Link>
-        <div className="brand">✦ tuFelia</div>
+        <div className="brand">✦ TUFELIA</div>
+      </div>
+
+      {/* LOGO GRANDE */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '18px', marginBottom: '10px' }}>
+        <svg viewBox="0 0 220 190" width="140" height="120" aria-hidden="true">
+          <polygon points="110,8 123,52 97,52" fill="#F5A623" />
+          <polygon points="110,162 122,116 98,116" fill="#F5A623" />
+          <polygon points="22,85 62,73 62,97" fill="#F5A623" />
+          <polygon points="198,85 158,73 158,97" fill="#F5A623" />
+          <path
+            d="M72,85 C72,63 89,52 110,52 C131,52 148,63 148,85 C148,105 131,116 110,116 C103,116 95,114 88,110 L74,122 L79,105 C74,99 72,92 72,85 Z"
+            fill="#0d1321"
+            stroke="#F5A623"
+            strokeWidth="2.5"
+          />
+          <g fill="#F5A623">
+            <rect x="88" y="80" width="3.5" height="10" rx="1.5" />
+            <rect x="95" y="74" width="3.5" height="22" rx="1.5" />
+            <rect x="102" y="68" width="3.5" height="34" rx="1.5" />
+            <rect x="109" y="64" width="3.5" height="42" rx="1.5" />
+            <rect x="116" y="70" width="3.5" height="30" rx="1.5" />
+            <rect x="123" y="76" width="3.5" height="18" rx="1.5" />
+            <rect x="130" y="81" width="3.5" height="8" rx="1.5" />
+          </g>
+          <text
+            x="110"
+            y="182"
+            textAnchor="middle"
+            fill="#F5A623"
+            fontFamily="Cinzel, Georgia, serif"
+            fontSize="22"
+            letterSpacing="6"
+            fontWeight="700"
+          >
+            TUFELIA
+          </text>
+        </svg>
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>
