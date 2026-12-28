@@ -767,9 +767,19 @@ async def get_oroscopo(token: str):
     stelle_num = calcola_stelle_transiti(transiti_settimana)
 
     # Se c'è già un oroscopo salvato, lo restituiamo con le nuove date e stelle
-    if profile.get("ultimo_oroscopo_testo"):
+    ultimo_testo = profile.get("ultimo_oroscopo_testo")
+    ultimo_inviato = profile.get("ultimo_oroscopo_inviato")
+    testo_valido = False
+    if ultimo_testo and ultimo_inviato:
+        try:
+            dt_ultimo = datetime.fromisoformat(str(ultimo_inviato).replace("Z", "+00:00")).replace(tzinfo=None)
+            if dt_ultimo >= week_start:
+                testo_valido = True
+        except Exception:
+            pass
+    if testo_valido:
         return {
-            "oroscopo": profile["ultimo_oroscopo_testo"], 
+            "oroscopo": ultimo_testo,
             "nome": profile.get("nome"),
             "data_inizio": data_inizio,
             "data_fine": data_fine,
