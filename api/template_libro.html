@@ -9,7 +9,7 @@
             size: A4;
             margin: 2cm 2.5cm;
             @bottom-center { content: counter(page); font-family: 'Cinzel', serif; font-size: 10pt; color: #b89752; }
-            @top-center { content: "Il Cielo di {{NOME_CLIENTE}} 2027"; font-family: 'Cinzel', serif; font-size: 9pt; color: #a0a0a0; letter-spacing: 2px; }
+            @top-center { content: "Il Cielo di {{NOME_CLIENTE}} {{ANNO_LIBRO}}"; font-family: 'Cinzel', serif; font-size: 9pt; color: #a0a0a0; letter-spacing: 2px; }
         }
         
         @page cover { margin: 0; @bottom-center { content: none; } @top-center { content: none; } }
@@ -70,9 +70,9 @@
         <div class="cornice">
             <div class="riga-copertina-1">Il Cielo di</div>
             <div class="riga-copertina-2">{{NOME_CLIENTE}}</div>
-            <div class="riga-copertina-3">2027</div>
+            <div class="riga-copertina-3">{{ANNO_LIBRO}}</div>
             <div class="simbolo-centrale">✦</div>
-            <div class="dedicato-da">Dedicato da tuFelia</div>
+            <div class="dedicato-da">Dedicato da TUFELIA</div>
         </div>
     </div>
 
@@ -82,8 +82,8 @@
             <li>Dedica e Introduzione</li>
             <li>La Tua Ruota e i Tuoi Dati</li>
             <li>Parte I - La tua identità astrologica</li>
-            <li>Parte II - Il tuo 2027: il quadro generale</li>
-            <li>Parte III - I dodici mesi del 2027</li>
+            <li>Parte II - Il tuo {{ANNO_LIBRO}}: il quadro generale</li>
+            <li>Parte III - I dodici mesi del {{ANNO_LIBRO}}</li>
             <li>Parte IV - I grandi ambiti della tua vita</li>
         </ul>
     </div>
