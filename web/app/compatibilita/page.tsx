@@ -153,7 +153,7 @@ export default function CompatibilitaPage() {
     <div className="canvas">
       <div className="topbar">
         <Link href="/sala" className="back">← Sala</Link>
-        <div className="brand">✦ tuFelia</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <h1 style={{ fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>
@@ -419,7 +419,7 @@ export default function CompatibilitaPage() {
       <div className="footer">
         <Link href="/privacy">Privacy</Link>·
         <Link href="/disclaimer">Disclaimer</Link>·
-        <Link href="/faq">?</Link>
+        <Link href="/faq">FAQ</Link>
       </div>
     </div>
   );
