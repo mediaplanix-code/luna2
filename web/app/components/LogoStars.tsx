@@ -29,8 +29,8 @@ export default function LogoStars({ count = 14 }: { count?: number }) {
         left: 6 + r3 * 88,
         size,
         opacity: 0.18 + r1 * 0.35,
-        delay: r2 * 5,
-        duration: 4 + r3 * 5,
+        delay: r2 * 1.8,              // prima era * 5
+        duration: 1.6 + r3 * 1.6,     // prima era 4 + r3 * 5
         gold: r3 < 0.35,
       };
     });
@@ -66,7 +66,7 @@ export default function LogoStars({ count = 14 }: { count?: number }) {
       <style jsx>{`
         @keyframes twinkleLogo {
           0%, 100% { opacity: 0.12; }
-          50% { opacity: 0.65; }
+          50% { opacity: 0.85; }
         }
         @media (prefers-reduced-motion: reduce) {
           span { animation: none !important; }
