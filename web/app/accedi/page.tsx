@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LogoStars from '../components/LogoStars';
 
 const API_URL = "https://luna2-api.onrender.com";
 
@@ -45,9 +46,10 @@ export default function AccediPage() {
         <div className="brand">✦ TUFELIA</div>
       </div>
 
-      {/* LOGO GRANDE */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '18px', marginBottom: '10px' }}>
-        <svg viewBox="0 0 220 190" width="140" height="120" aria-hidden="true">
+      {/* LOGO GRANDE CON PUNTINI */}
+      <div style={{ position: 'relative', width: '200px', height: '170px', margin: '18px auto 8px' }}>
+        <LogoStars count={14} />
+        <svg viewBox="0 0 220 190" width="200" height="170" aria-hidden="true" style={{ position: 'relative', zIndex: 1 }}>
           <polygon points="110,8 123,52 97,52" fill="#F5A623" />
           <polygon points="110,162 122,116 98,116" fill="#F5A623" />
           <polygon points="22,85 62,73 62,97" fill="#F5A623" />
