@@ -1182,16 +1182,16 @@ async def cron_oroscopo_settimanale(request: Request):
 
         for u in utenti:
             nome = u.get("nome", "?")
-            ultimo = u.get("ultimo_oroscopo_inviato")
+             ultimo = u.get("ultimo_oroscopo_inviato")
             
-            # NUOVA LOGICA: salta solo se sono passati MENO di 6 giorni
+            week_start_utc = (adesso - timedelta(days=adesso.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
             if ultimo:
                 try:
                     dt_ultimo = datetime.fromisoformat(ultimo.replace("Z", "+00:00"))
-                    if (adesso - dt_ultimo).days < 6:
+                    if dt_ultimo >= week_start_utc:
                         continue
                 except Exception:
-                    pass # Se la data è corrotta, invia comunque
+                    pass
 
             try:
                 tema = calcola_tema_completo(str(u["birth_date"]), str(u["birth_time"])[:5], float(u["birth_lat"]), float(u["birth_lon"]), 1.0)
