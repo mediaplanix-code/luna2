@@ -1205,8 +1205,10 @@ async def cron_oroscopo_settimanale(request: Request):
 
                 sb.table("profiles").update({"ultimo_oroscopo_testo": oroscopo}).eq("id", u["id"]).execute()
 
-                data_inizio = adesso.strftime("%d/%m")
-                data_fine = (adesso + timedelta(days=6)).strftime("%d/%m")
+                week_start_loc = (adesso - timedelta(days=adesso.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+                week_end_loc = week_start_loc + timedelta(days=6)
+                data_inizio = week_start_loc.strftime("%d/%m")
+                data_fine = week_end_loc.strftime("%d/%m")
                 testo = f"<b>Oroscopo settimanale dal {data_inizio} al {data_fine}</b>\n\n{oroscopo}\n\n🌐 <a href='{SITE_URL}/sala?token={u['access_token']}'>Approfondisci nella tua sala</a>"
                 
                 chat_id = int(u["telegram_id"])
