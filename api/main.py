@@ -1184,7 +1184,7 @@ async def cron_oroscopo_settimanale(request: Request):
 
         for u in utenti:
             nome = u.get("nome", "?")
-             ultimo = u.get("ultimo_oroscopo_inviato")
+            ultimo = u.get("ultimo_oroscopo_inviato")
             
             week_start_utc = (adesso - timedelta(days=adesso.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
             if ultimo:
@@ -1194,7 +1194,6 @@ async def cron_oroscopo_settimanale(request: Request):
                         continue
                 except Exception:
                     pass
-
             try:
                 tema = calcola_tema_completo(str(u["birth_date"]), str(u["birth_time"])[:5], float(u["birth_lat"]), float(u["birth_lon"]), 1.0)
                 report = genera_report_interno(u, tema, sb)
