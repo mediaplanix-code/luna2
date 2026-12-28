@@ -31,7 +31,6 @@ export default function Landing() {
         <Link href="/accedi" className="login">Accedi</Link>
       </div>
 
-      {/* HERO con logo grande e puntini solo qui */}
       <div className="hero" style={{ position: 'relative', paddingTop: '10px' }}>
         <div style={{ position: 'relative', width: '200px', height: '170px', margin: '0 auto 8px' }}>
           <LogoStars count={14} />
@@ -86,7 +85,8 @@ export default function Landing() {
         </div>
         <p style={{ fontSize: '15px', lineHeight: '1.75', color: 'var(--text)', maxWidth: '420px', margin: '0 auto' }}>
           Non oroscopi uguali per tutti. TUFELIA legge il tuo tema natale e te lo racconta ogni giorno:
-          i tuoi transiti, le tue domande, il tuo spazio.
+          i tuoi transiti, le tue domande, il tuo spazio. Dietro ogni risposta c’è un’intelligenza artificiale
+          che incrocia in tempo reale i dati del tuo cielo, per una consulenza immediata e impeccabile.
         </p>
       </div>
 
@@ -115,7 +115,8 @@ export default function Landing() {
         <Accordion title="Cos'è TUFELIA" bare defaultOpen={true}>
           TUFELIA è un servizio di astrologia personalizzata basato esclusivamente sul tuo tema natale reale.
           Non oroscopi uguali per tutti, ma il tuo cielo letto al singolare: transiti specifici, chat riservata,
-          voce disponibile e approfondimenti dedicati.
+          voce disponibile e approfondimenti dedicati. TUFELIA utilizza intelligenza artificiale per elaborare e
+          tradurre in parole il tuo tema natale: i calcoli astrologici sono reali, l’interpretazione è assistita da AI.
         </Accordion>
 
         <Accordion title="Come funziona" bare>
@@ -143,12 +144,16 @@ export default function Landing() {
 
       <div style={{ margin: '24px 16px 0', textAlign: 'center', fontSize: '12px', color: 'var(--text-dim)', lineHeight: '1.6' }}>
         I tuoi dati restano tuoi. GDPR. Cancellazione in un clic.<br />
+        Interpretazioni assistite da AI, su calcoli astrologici reali.<br />
         Gratis per iniziare · Nessun abbonamento · 24 ore su 24
       </div>
 
       <div className="footer" style={{ marginTop: '30px', textAlign: 'center', paddingBottom: '24px' }}>
         <div style={{ fontFamily: 'Cinzel, serif', color: '#e2c792', fontSize: '12px', letterSpacing: '2px', marginBottom: '10px' }}>
           TUFELIA — Il tuo cielo, al singolare
+        </div>
+        <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginBottom: '10px' }}>
+          Interpretazioni assistite da AI.
         </div>
         <Link href="/privacy">Privacy</Link>·
         <Link href="/disclaimer">Disclaimer</Link>·
