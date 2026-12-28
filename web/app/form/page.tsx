@@ -108,7 +108,7 @@ function FormContent() {
     <div className="canvas">
       <div className="topbar">
         <Link href="/" className="back">← Home</Link>
-        <div className="brand">✦ tuFelia</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>
@@ -180,7 +180,7 @@ function FormContent() {
           {/* 2. MARKETING (FACOLTATIVO) */}
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', cursor: 'pointer', marginBottom: '12px' }}>
             <input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} style={{ marginTop: '3px' }} />
-            <span>Acconsento a ricevere comunicazioni, newsletter e offerte da tuFelia (facoltativo)</span>
+            <span>Acconsento a ricevere comunicazioni, newsletter e offerte da TUFELIA (facoltativo)</span>
           </label>
 
           {/* 3. CESSIONE A TERZI (FACOLTATIVO) */}
