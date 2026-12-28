@@ -1139,8 +1139,10 @@ async def telegram_webhook(request: Request):
             
             if oroscopo and not oroscopo.startswith("ERRORE"):
                 adesso = datetime.now(timezone.utc)
-                data_inizio = adesso.strftime("%d/%m")
-                data_fine = (adesso + timedelta(days=6)).strftime("%d/%m")
+                week_start_loc = (adesso - timedelta(days=adesso.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+                week_end_loc = week_start_loc + timedelta(days=6)
+                data_inizio = week_start_loc.strftime("%d/%m")
+                data_fine = week_end_loc.strftime("%d/%m")
                 testo = f"<b>Oroscopo settimanale dal {data_inizio} al {data_fine}</b>\n\n{oroscopo}\n\n🌐 <a href='{SITE_URL}/sala?token={token}'>Approfondisci nella tua sala</a>"
                 await send_telegram(chat_id, testo)
                 sb.table("profiles").update({"ultimo_oroscopo_inviato": adesso.isoformat()}).eq("id", prof["id"]).execute()
