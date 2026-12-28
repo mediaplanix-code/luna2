@@ -5,7 +5,7 @@ export default function VerificaInviataPage() {
     <div className="canvas">
       <div className="topbar">
         <Link href="/" className="back">← Home</Link>
-        <div className="brand">✦ Luna Astrologica</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '16px' }}>Controlla la tua email 📬</h1>
       <p style={{ textAlign: 'center', fontSize: '15px', lineHeight: '1.6', color: 'var(--text-dim)' }}>
@@ -16,7 +16,7 @@ export default function VerificaInviataPage() {
         Non lo trovi? Controlla la cartella spam.
       </p>
       <div className="footer">
-        <Link href="/privacy">Privacy</Link>·<Link href="/disclaimer">Disclaimer</Link>·<Link href="/faq">?</Link>
+        <Link href="/privacy">Privacy</Link>·<Link href="/disclaimer">Disclaimer</Link>·<Link href="/faq">FAQ</Link>
       </div>
     </div>
   );
