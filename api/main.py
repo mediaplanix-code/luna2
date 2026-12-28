@@ -741,8 +741,10 @@ async def get_oroscopo(token: str):
     
     # 1. Calcolo delle date della settimana
     adesso = datetime.now()
-    data_inizio = adesso.strftime("%d/%m")
-    data_fine = (adesso + timedelta(days=6)).strftime("%d/%m")
+    week_start = (adesso - timedelta(days=adesso.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    week_end = week_start + timedelta(days=6)
+    data_inizio = week_start.strftime("%d/%m")
+    data_fine = week_end.strftime("%d/%m")
     
     # 2. Calcolo delle stelle per la settimana
     tema = calcola_tema_completo(str(profile["birth_date"]), str(profile["birth_time"])[:5], float(profile["birth_lat"]), float(profile["birth_lon"]), 1.0)
