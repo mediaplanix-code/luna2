@@ -13,6 +13,12 @@ function GrazieLibroContent() {
   const [nome, setNome] = useState('');
   const [stato, setStato] = useState<'loading' | 'ok' | 'errore'>('loading');
 
+  // Calcolo dinamico dell'anno del libro (Nov/Dic -> anno prossimo, Gen -> anno corrente)
+  const now = new Date();
+  const currentMonth = now.getMonth(); // 0 = Gennaio
+  const currentYear = now.getFullYear();
+  const bookYear = currentMonth === 0 ? currentYear : currentYear + 1;
+
   useEffect(() => {
     const n = localStorage.getItem('luna2_nome');
     if (n) setNome(n);
@@ -60,7 +66,7 @@ function GrazieLibroContent() {
         </h1>
         <p style={{ fontSize: '15px', color: 'var(--text-dim)', lineHeight: '1.6', maxWidth: '380px', margin: '0 auto' }}>
           {nome ? `Grazie ${nome}! ` : 'Grazie! '}
-          Il tuo libro "Il Tuo Cielo 2027" è in preparazione. Lo riceverai via email entro 3 ore.
+          Il tuo libro "Il Tuo Cielo {bookYear}" è in preparazione. Lo riceverai via email entro 3 ore.
         </p>
       </div>
 
