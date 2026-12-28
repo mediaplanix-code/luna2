@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     <div className="canvas">
       <div className="topbar">
         <Link href="/" className="back">← Indietro</Link>
-        <div className="brand">✦ tuFelia</div>
+        <div className="brand">✦ TUFELIA</div>
       </div>
 
       <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '22px', fontWeight: 400, textAlign: 'center', marginBottom: '6px' }}>
@@ -18,27 +18,27 @@ export default function PrivacyPage() {
       <div style={{ fontSize: '14px', lineHeight: '1.7', color: 'var(--text)', marginBottom: '20px' }}>
         <p style={{ marginBottom: '14px' }}>
           <strong>Titolare del trattamento</strong><br />
-          tuFelia tratta i tuoi dati personali nel rispetto del Regolamento UE 2016/679 (GDPR).
+          TUFELIA tratta i tuoi dati personali nel rispetto del Regolamento UE 2016/679 (GDPR).
         </p>
 
         <p style={{ marginBottom: '14px' }}>
           <strong>Quali dati raccogliamo</strong><br />
-          Nome, email, data, ora e luogo di nascita, sesso, coordinate geografiche della città di nascita, numero di telefono (se fornito), identificativo Telegram (se collegato). Questi dati sono necessari per calcolare il tuo tema natale e inviarti gli oroscopi personalizzati.
+          Nome, email, data, ora e luogo di nascita, sesso, coordinate geografiche della città di nascita, numero di telefono (se fornito), identificativo Telegram (se collegato). Questi dati sono necessari per calcolare il tuo tema natale, generare gli oroscopi personalizzati, gli avvisi e le interpretazioni.
         </p>
 
         <p style={{ marginBottom: '14px' }}>
           <strong>Perché li raccogliamo</strong><br />
-          Per calcolare il tema natale, generare gli oroscopi settimanali, gli alert e le interpretazioni dei sogni. Per consentirti l'accesso alla chat e ai consulti vocali. Per adempiere a obblighi legali e fiscali in caso di acquisto.
+          Per calcolare il tema natale, generare gli oroscopi settimanali, gli avvisi sui transiti e le interpretazioni dei sogni. Per consentirti l’accesso alla chat e ai consulti vocali. Per adempiere a obblighi legali e fiscali in caso di acquisto.
         </p>
 
         <p style={{ marginBottom: '14px' }}>
-          <strong>Dove sono conservati</strong><br />
-          I dati sono conservati su Supabase (database PostgreSQL) con server nell'Unione Europea. Le comunicazioni avvengono tramite Telegram. I pagamenti, se effettuati, sono gestiti da Stripe.
+          <strong>Come vengono trattati</strong><br />
+          I dati sono conservati su server situati nell’Unione Europea. Le interpretazioni sono generate con l’ausilio di intelligenza artificiale sulla base dei dati astrologici reali del tuo tema natale. I pagamenti, se effettuati, sono gestiti da un fornitore di servizi di pagamento specializzato.
         </p>
 
         <p style={{ marginBottom: '14px' }}>
           <strong>Per quanto tempo</strong><br />
-          I dati sono conservati fino alla richiesta di cancellazione. Puoi chiedere in qualsiasi momento la cancellazione dei tuoi dati scrivendo al titolare.
+          I dati sono conservati fino alla richiesta di cancellazione. Puoi chiedere in qualsiasi momento la cancellazione dei tuoi dati dalla tua Sala o scrivendo al titolare.
         </p>
 
         <p style={{ marginBottom: '14px' }}>
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         </p>
 
         <p style={{ marginBottom: '14px' }}>
-          <strong>Cookie</strong><br />
+          <strong>Cookie e memoria locale</strong><br />
           Il sito utilizza esclusivamente localStorage del browser per mantenere la sessione (token di accesso e nome). Non utilizziamo cookie di profilazione né tracker di terze parti.
         </p>
 
